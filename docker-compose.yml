@@ -1,0 +1,49 @@
+name: nexo
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: nexo-db
+    environment:
+      POSTGRES_DB: nexo
+      POSTGRES_USER: nexo
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-nexo}
+    volumes:
+      - nexo-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexo -d nexo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: nexo-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/nexo
+      DB_USER: nexo
+      DB_PASSWORD: ${DB_PASSWORD:-nexo}
+      JWT_SECRET: ${JWT_SECRET:-}
+      APP_DEMO_DATA: ${APP_DEMO_DATA:-true}
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: nexo-web
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-80}:8080"
+    restart: unless-stopped
+
+volumes:
+  nexo-data:

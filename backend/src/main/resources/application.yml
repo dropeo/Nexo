@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: nexo-api
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/nexo}
+    username: ${DB_USER:nexo}
+    password: ${DB_PASSWORD:nexo}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+server:
+  port: 8080
+  # O nginx reencaminha o IP real do cliente em X-Forwarded-For (usado no bloqueio de tentativas de login)
+  forward-headers-strategy: native
+
+jwt:
+  # Vazio = chave aleatória gerada no arranque (bom para desenvolvimento; em produção definir JWT_SECRET)
+  secret: ${JWT_SECRET:}
+  expiration: ${JWT_EXPIRATION_MS:28800000}
+
+app:
+  demo-data: ${APP_DEMO_DATA:true}
+  cors:
+    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:5173}
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} %-5level %logger{36} - %msg%n"
