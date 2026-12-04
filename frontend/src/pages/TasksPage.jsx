@@ -1,0 +1,379 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import api, { errorMessage, fieldErrors } from '../api'
+import { useAuth } from '../auth'
+import { PRIORITIES, STATUSES, dueLabel, formatDate, isOverdue } from '../constants'
+import { useToast } from '../components/Toast'
+import Modal, { ConfirmDialog } from '../components/Modal'
+import Icon from '../components/Icon'
+import { Avatar, EmptyState, Field, PageHeader, PriorityBadge, Spinner } from '../components/ui'
+
+function TaskForm({ task, clients, users, currentUserId, onClose, onSaved, onDelete }) {
+  const toast = useToast()
+  const [form, setForm] = useState(() => ({
+    title: task?.title ?? '',
+    description: task?.description ?? '',
+    status: task?.status ?? 'PENDING',
+    priority: task?.priority ?? 'MEDIUM',
+    dueDate: task?.dueDate ?? '',
+    clientId: task?.clientId ?? (clients.length === 1 ? clients[0].id : ''),
+    ownerId: task?.ownerId ?? currentUserId,
+  }))
+  const [errors, setErrors] = useState({})
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
+
+  const submit = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    setErrors({})
+    setError('')
+    const payload = {
+      ...form,
+      dueDate: form.dueDate || null,
+      clientId: form.clientId ? Number(form.clientId) : null,
+      ownerId: form.ownerId ? Number(form.ownerId) : null,
+    }
+    try {
+      const { data } = task
+        ? await api.put(`/tasks/${task.id}`, payload)
+        : await api.post('/tasks', payload)
+      toast.success(task ? 'Tarefa atualizada' : 'Tarefa criada')
+      onSaved(data)
+    } catch (err) {
+      setErrors(fieldErrors(err))
+      setError(errorMessage(err))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Modal
+      title={task ? 'Editar tarefa' : 'Nova tarefa'}
+      onClose={onClose}
+      size="lg"
+      footer={
+        <>
+          {task && onDelete && (
+            <button className="btn btn-ghost danger push-left" type="button" onClick={() => onDelete(task)}>
+              <Icon name="trash" /> Eliminar
+            </button>
+          )}
+          <button className="btn btn-ghost" onClick={onClose} type="button">Cancelar</button>
+          <button className="btn btn-primary" form="task-form" disabled={busy}>
+            {busy ? 'A guardar…' : 'Guardar'}
+          </button>
+        </>
+      }
+    >
+      <form id="task-form" className="form" onSubmit={submit}>
+        {error && <div className="alert alert-error"><Icon name="alert" />{error}</div>}
+        <Field label="Título" required error={errors.title}>
+          <input value={form.title} onChange={set('title')} required maxLength={200} autoFocus />
+        </Field>
+        <Field label="Descrição" error={errors.description}>
+          <textarea rows={4} value={form.description} onChange={set('description')} />
+        </Field>
+        <div className="form-grid">
+          <Field label="Cliente" required error={errors.clientId}>
+            <select value={form.clientId} onChange={set('clientId')} required>
+              <option value="" disabled>Selecione um cliente</option>
+              {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </Field>
+          <Field label="Responsável" error={errors.ownerId}>
+            <select value={form.ownerId} onChange={set('ownerId')}>
+              {users.filter((u) => u.active || u.id === Number(form.ownerId)).map((u) => (
+                <option key={u.id} value={u.id}>{u.fullName}{u.id === currentUserId ? ' (eu)' : ''}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Estado">
+            <select value={form.status} onChange={set('status')}>
+              {Object.entries(STATUSES).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
+            </select>
+          </Field>
+          <Field label="Prioridade">
+            <select value={form.priority} onChange={set('priority')}>
+              {Object.entries(PRIORITIES).map(([k, p]) => <option key={k} value={k}>{p.label}</option>)}
+            </select>
+          </Field>
+          <Field label="Prazo" error={errors.dueDate}>
+            <input type="date" value={form.dueDate} onChange={set('dueDate')} />
+          </Field>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
+function TaskCard({ task, onOpen, onDragStart }) {
+  const overdue = isOverdue(task)
+  return (
+    <article
+      className={`task-card ${overdue ? 'overdue' : ''}`}
+      draggable
+      onDragStart={(e) => onDragStart(e, task)}
+      onClick={() => onOpen(task)}
+      tabIndex={0}
+      onKeyDown={(e) => e.key === 'Enter' && onOpen(task)}
+    >
+      <div className="task-card-top">
+        <PriorityBadge priority={task.priority} />
+        {task.dueDate && (
+          <span className={`task-due ${overdue ? 'is-overdue' : ''}`}>
+            <Icon name={overdue ? 'alert' : 'calendar'} size={13} />
+            {dueLabel(task.dueDate)}
+          </span>
+        )}
+      </div>
+      <h3>{task.title}</h3>
+      {task.description && <p className="task-desc">{task.description}</p>}
+      <div className="task-card-bottom">
+        <span className="task-client"><Icon name="building" size={13} />{task.clientName}</span>
+        <Avatar name={task.ownerName} size="xs" />
+      </div>
+    </article>
+  )
+}
+
+export default function TasksPage() {
+  const { user } = useAuth()
+  const toast = useToast()
+  const [tasks, setTasks] = useState([])
+  const [clients, setClients] = useState([])
+  const [users, setUsers] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [view, setView] = useState(() => localStorage.getItem('nexo_task_view') || 'board')
+  const [filters, setFilters] = useState({ q: '', clientId: '', priority: '', owner: '' })
+  const [editing, setEditing] = useState(null)
+  const [deleting, setDeleting] = useState(null)
+  const [dragOver, setDragOver] = useState(null)
+
+  useEffect(() => {
+    Promise.all([api.get('/tasks'), api.get('/clients'), api.get('/users')])
+      .then(([t, c, u]) => {
+        setTasks(t.data)
+        setClients(c.data)
+        setUsers(u.data)
+      })
+      .catch((err) => toast.error(errorMessage(err)))
+      .finally(() => setLoading(false))
+  }, [toast])
+
+  const changeView = (v) => {
+    setView(v)
+    localStorage.setItem('nexo_task_view', v)
+  }
+
+  const setFilter = (key) => (e) => setFilters({ ...filters, [key]: e.target.value })
+  const hasFilters = Object.values(filters).some(Boolean)
+
+  const filtered = useMemo(() => {
+    const q = filters.q.trim().toLowerCase()
+    return tasks.filter((t) =>
+      (!q || t.title.toLowerCase().includes(q) || t.description?.toLowerCase().includes(q) || t.clientName.toLowerCase().includes(q)) &&
+      (!filters.clientId || t.clientId === Number(filters.clientId)) &&
+      (!filters.priority || t.priority === filters.priority) &&
+      (!filters.owner || t.ownerId === Number(filters.owner)))
+  }, [tasks, filters])
+
+  const upsert = (saved) => {
+    setTasks((list) => list.some((t) => t.id === saved.id)
+      ? list.map((t) => (t.id === saved.id ? saved : t))
+      : [saved, ...list])
+  }
+
+  const changeStatus = async (task, status) => {
+    if (task.status === status) return
+    const previous = task.status
+    upsert({ ...task, status })
+    try {
+      const { data } = await api.patch(`/tasks/${task.id}/status`, { status })
+      upsert(data)
+      toast.success(`"${task.title}" movida para ${STATUSES[status].label}`)
+    } catch (err) {
+      upsert({ ...task, status: previous })
+      toast.error(errorMessage(err))
+    }
+  }
+
+  const onDragStart = (e, task) => {
+    e.dataTransfer.setData('text/plain', String(task.id))
+    e.dataTransfer.effectAllowed = 'move'
+  }
+
+  const onDrop = (e, status) => {
+    e.preventDefault()
+    setDragOver(null)
+    const task = tasks.find((t) => t.id === Number(e.dataTransfer.getData('text/plain')))
+    if (task) changeStatus(task, status)
+  }
+
+  const remove = async () => {
+    try {
+      await api.delete(`/tasks/${deleting.id}`)
+      setTasks((list) => list.filter((t) => t.id !== deleting.id))
+      toast.success('Tarefa eliminada')
+      setDeleting(null)
+      setEditing(null)
+    } catch (err) {
+      toast.error(errorMessage(err))
+    }
+  }
+
+  const openNew = () => {
+    if (clients.length === 0) {
+      toast.error('Crie primeiro um cliente para poder adicionar tarefas')
+      return
+    }
+    setEditing({})
+  }
+
+  if (loading) return <Spinner />
+
+  return (
+    <>
+      <PageHeader title="Tarefas" subtitle={`${tasks.length} tarefas · arraste os cartões para mudar o estado`}>
+        <div className="view-toggle" role="group" aria-label="Vista">
+          <button className={view === 'board' ? 'active' : ''} onClick={() => changeView('board')} title="Quadro">
+            <Icon name="board" />
+          </button>
+          <button className={view === 'list' ? 'active' : ''} onClick={() => changeView('list')} title="Lista">
+            <Icon name="list" />
+          </button>
+        </div>
+        <button className="btn btn-primary" onClick={openNew}>
+          <Icon name="plus" /> Nova tarefa
+        </button>
+      </PageHeader>
+
+      <div className="toolbar">
+        <div className="search">
+          <Icon name="search" />
+          <input placeholder="Pesquisar tarefas…" value={filters.q} onChange={setFilter('q')} />
+        </div>
+        <select value={filters.clientId} onChange={setFilter('clientId')} aria-label="Filtrar por cliente">
+          <option value="">Todos os clientes</option>
+          {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <select value={filters.priority} onChange={setFilter('priority')} aria-label="Filtrar por prioridade">
+          <option value="">Todas as prioridades</option>
+          {Object.entries(PRIORITIES).map(([k, p]) => <option key={k} value={k}>{p.label}</option>)}
+        </select>
+        <select value={filters.owner} onChange={setFilter('owner')} aria-label="Filtrar por responsável">
+          <option value="">Todos os responsáveis</option>
+          <option value={user.id}>As minhas tarefas</option>
+          {users.filter((u) => u.id !== user.id).map((u) => <option key={u.id} value={u.id}>{u.fullName}</option>)}
+        </select>
+        {hasFilters && (
+          <button className="btn btn-ghost" onClick={() => setFilters({ q: '', clientId: '', priority: '', owner: '' })}>
+            Limpar filtros
+          </button>
+        )}
+      </div>
+
+      {tasks.length === 0 ? (
+        <EmptyState
+          title="Ainda não há tarefas"
+          text={clients.length ? 'Crie a primeira tarefa e atribua-a a um cliente.' : 'Comece por criar um cliente.'}
+          action={clients.length
+            ? <button className="btn btn-primary" onClick={openNew}><Icon name="plus" /> Nova tarefa</button>
+            : <Link className="btn btn-primary" to="/clients">Ir para clientes</Link>}
+        />
+      ) : view === 'board' ? (
+        <div className="board">
+          {Object.entries(STATUSES).map(([status, s]) => {
+            const column = filtered.filter((t) => t.status === status)
+            return (
+              <section
+                key={status}
+                className={`board-column ${dragOver === status ? 'drag-over' : ''}`}
+                onDragOver={(e) => { e.preventDefault(); setDragOver(status) }}
+                onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget) && setDragOver(null)}
+                onDrop={(e) => onDrop(e, status)}
+              >
+                <header className="board-column-header">
+                  <span className={`dot dot-${s.tone}`} />
+                  <h2>{s.label}</h2>
+                  <span className="count-pill">{column.length}</span>
+                </header>
+                <div className="board-column-body">
+                  {column.map((t) => (
+                    <TaskCard key={t.id} task={t} onOpen={setEditing} onDragStart={onDragStart} />
+                  ))}
+                  {column.length === 0 && <p className="board-empty">Sem tarefas</p>}
+                </div>
+              </section>
+            )
+          })}
+        </div>
+      ) : filtered.length === 0 ? (
+        <EmptyState title="Nenhuma tarefa encontrada" text="Ajuste os filtros para ver mais resultados." />
+      ) : (
+        <div className="table-card">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Tarefa</th>
+                <th>Cliente</th>
+                <th>Responsável</th>
+                <th>Prioridade</th>
+                <th>Prazo</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((t) => (
+                <tr key={t.id} className="clickable" onClick={() => setEditing(t)}>
+                  <td><strong>{t.title}</strong></td>
+                  <td>{t.clientName}</td>
+                  <td>
+                    <div className="cell-entity">
+                      <Avatar name={t.ownerName} size="xs" />
+                      <span>{t.ownerName}</span>
+                    </div>
+                  </td>
+                  <td><PriorityBadge priority={t.priority} /></td>
+                  <td className={isOverdue(t) ? 'text-danger' : ''}>{formatDate(t.dueDate)}</td>
+                  <td onClick={(e) => e.stopPropagation()}>
+                    <select
+                      className={`status-select tone-${STATUSES[t.status].tone}`}
+                      value={t.status}
+                      onChange={(e) => changeStatus(t, e.target.value)}
+                      aria-label="Alterar estado"
+                    >
+                      {Object.entries(STATUSES).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
+                    </select>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {editing && (
+        <TaskForm
+          task={editing.id ? editing : null}
+          clients={clients}
+          users={users}
+          currentUserId={user.id}
+          onClose={() => setEditing(null)}
+          onSaved={(saved) => { upsert(saved); setEditing(null) }}
+          onDelete={user.role !== 'USER' || editing.ownerId === user.id ? setDeleting : null}
+        />
+      )}
+      {deleting && (
+        <ConfirmDialog
+          title="Eliminar tarefa"
+          message={`"${deleting.title}" será eliminada permanentemente.`}
+          onConfirm={remove}
+          onClose={() => setDeleting(null)}
+        />
+      )}
+    </>
+  )
+}
