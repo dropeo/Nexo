@@ -22,8 +22,8 @@ O Nexo é uma aplicação web full stack onde uma equipa regista os seus cliente
 Só é preciso ter o [Docker](https://docs.docker.com/get-docker/) instalado.
 
 ```bash
-git clone https://github.com/<utilizador>/nexo-fullstack.git
-cd nexo-fullstack
+git clone https://github.com/dropeo/Nexo.git
+cd Nexo
 docker compose up --build
 ```
 
