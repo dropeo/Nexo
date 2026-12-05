@@ -54,7 +54,7 @@ export default function LoginPage() {
           </div>
         </div>
         <h1>Clientes, tarefas e equipe num só lugar.</h1>
-        <p>Plataforma full stack com Spring Boot, PostgreSQL e React, com autenticação JWT e controle de acesso por perfil.</p>
+        <p>Organize clientes, distribua tarefas e acompanhe o andamento da equipe, cada pessoa com o acesso certo.</p>
         <ul className="hero-features">
           <li><Icon name="building" /> Gestão completa de clientes</li>
           <li><Icon name="board" /> Quadro de tarefas com arrastar e largar</li>
