@@ -1,8 +1,12 @@
 import axios from 'axios'
+import { demoAdapter } from './demo.js'
 
 export const TOKEN_KEY = 'nexo_token'
 
 const api = axios.create({ baseURL: '/api' })
+
+// Static demo build (VITE_DEMO=true): the API runs in the browser, see demo.js.
+if (import.meta.env.VITE_DEMO === 'true') api.defaults.adapter = demoAdapter
 
 let unauthorizedHandler = null
 
