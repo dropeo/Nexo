@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api, { errorMessage, fieldErrors } from '../api'
 import { useAuth } from '../auth'
-import { PRIORITIES, STATUSES, dueLabel, formatDate, isOverdue } from '../constants'
+import { PRIORITIES, STATUSES, dueLabel, formatDate, isActive, isOverdue } from '../constants'
 import { useToast } from '../components/Toast'
 import Modal, { ConfirmDialog } from '../components/Modal'
 import Icon from '../components/Icon'
@@ -133,7 +133,9 @@ function TaskCard({ task, onOpen, onChangeStatus, onDragStart }) {
         >
           {statusObj.label}
         </button>
-        {task.dueDate && (
+        {!isActive(task) ? (
+          <span className="task-due"><Icon name="check" size={13} />Fechada</span>
+        ) : task.dueDate && (
           <span className={`task-due ${overdue ? 'is-overdue' : ''}`}>
             <Icon name={overdue ? 'alert' : 'calendar'} size={13} />
             {dueLabel(task.dueDate)}
