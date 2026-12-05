@@ -12,7 +12,7 @@ function seed() {
     ['user@example.com', 'Joana Costa', 'USER'], ['rui@example.com', 'Rui Almeida', 'USER'],
   ].map(([email, fullName, role], i) => ({ id: i + 1, email, fullName, role, active: true, password: PASSWORD, createdAt: now() }))
   const clients = [
-    ['Tech Solutions Lda', '501234567', 'contacto@techsolutions.pt', '+351 21 123 4567', 'Rua da Inovação 10', 'Lisboa'],
+    ['Tech Solutions Lda', '501234567', 'contato@techsolutions.pt', '+351 21 123 4567', 'Rua da Inovação 10', 'Lisboa'],
     ['Digital Services SA', '502345678', 'geral@digitalservices.pt', '+351 22 987 6543', 'Avenida da Boavista 1200', 'Porto'],
     ['Enterprise Partners', '503456789', 'hello@enterprisepartners.pt', '+351 275 555 666', "Rua Marquês d'Ávila e Bolama 20", 'Covilhã'],
     ['Atlântico Logística', '504567890', 'ops@atlanticolog.pt', '+351 21 444 7788', 'Parque Industrial do Seixal, Lote 7', 'Seixal'],
@@ -68,7 +68,7 @@ function route(db, me, method, url, body) {
     if (id === 'register') {
       required(body, [['fullName', 'Nome é obrigatório'], ['email', 'Email é obrigatório']])
       if (String(body.password || '').length < 8) fail(400, 'Dados inválidos', { password: 'A senha deve ter entre 8 e 72 caracteres' })
-      if (db.users.some((x) => x.email === body.email.toLowerCase())) fail(409, 'Este email já está registado')
+      if (db.users.some((x) => x.email === body.email.toLowerCase())) fail(409, 'Este email já está registrado')
       const u = { id: ++db.seq, email: body.email.toLowerCase(), fullName: body.fullName, role: 'USER', active: true, password: body.password, createdAt: now() }
       db.users.push(u)
       return { token: 'demo.' + u.id, user: userOut(u) }
@@ -100,7 +100,7 @@ function route(db, me, method, url, body) {
     if (method === 'get') return db.tasks.map((t) => taskOut(db, t))
     const t = n ? db.tasks.find((x) => x.id === n) || fail(404, 'Tarefa não encontrada') : null
     if (method === 'delete') {
-      if (!isAdmin && me.role !== 'MANAGER' && t.ownerId !== me.id) fail(403, 'Só pode eliminar tarefas atribuídas a si')
+      if (!isAdmin && me.role !== 'MANAGER' && t.ownerId !== me.id) fail(403, 'Só pode excluir tarefas atribuídas a si')
       db.tasks = db.tasks.filter((x) => x.id !== n)
       return null
     }
@@ -120,8 +120,8 @@ function route(db, me, method, url, body) {
     if (method === 'get') return db.users.map(userOut)
     if (!isAdmin) fail(403, 'Não tem permissão para esta ação')
     if (method === 'delete') {
-      if (n === me.id) fail(400, 'Não pode eliminar a sua própria conta')
-      if (db.tasks.some((t) => t.ownerId === n)) fail(409, 'Utilizador tem tarefas atribuídas')
+      if (n === me.id) fail(400, 'Não pode excluir a sua própria conta')
+      if (db.tasks.some((t) => t.ownerId === n)) fail(409, 'Usuário tem tarefas atribuídas')
       db.users = db.users.filter((u) => u.id !== n)
       return null
     }
@@ -133,7 +133,7 @@ function route(db, me, method, url, body) {
       db.users.push(u)
       return userOut(u)
     }
-    const u = db.users.find((x) => x.id === n) || fail(404, 'Utilizador não encontrado')
+    const u = db.users.find((x) => x.id === n) || fail(404, 'Usuário não encontrado')
     if (n === me.id && (data.role !== 'ADMIN' || !data.active)) fail(400, 'Não pode remover o seu próprio acesso de administrador')
     Object.assign(u, data, body.password ? { password: body.password } : {})
     return userOut(u)

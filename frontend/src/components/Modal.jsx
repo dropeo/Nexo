@@ -28,7 +28,7 @@ export default function Modal({ title, onClose, children, footer, size = 'md' })
   )
 }
 
-export function ConfirmDialog({ title, message, confirmLabel = 'Eliminar', onConfirm, onClose }) {
+export function ConfirmDialog({ title, message, confirmLabel = 'Excluir', onConfirm, onClose }) {
   const [busy, setBusy] = useState(false)
 
   const confirm = async () => {
@@ -49,7 +49,7 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Eliminar', onCon
         <>
           <button className="btn btn-ghost" onClick={onClose} disabled={busy}>Cancelar</button>
           <button className="btn btn-danger" onClick={confirm} disabled={busy}>
-            {busy ? 'A eliminar…' : confirmLabel}
+            {busy ? 'Excluindo…' : confirmLabel}
           </button>
         </>
       }

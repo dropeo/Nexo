@@ -16,7 +16,7 @@ export default function Layout() {
     { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
     { to: '/clients', label: 'Clientes', icon: 'building' },
     { to: '/tasks', label: 'Tarefas', icon: 'tasks' },
-    ...(isAdmin ? [{ to: '/users', label: 'Utilizadores', icon: 'users' }] : []),
+    ...(isAdmin ? [{ to: '/users', label: 'Usuários', icon: 'users' }] : []),
   ]
 
   return (

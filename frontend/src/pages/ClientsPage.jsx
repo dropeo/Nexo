@@ -43,7 +43,7 @@ function ClientForm({ client, onClose, onSaved }) {
         <>
           <button className="btn btn-ghost" onClick={onClose} type="button">Cancelar</button>
           <button className="btn btn-primary" form="client-form" disabled={busy}>
-            {busy ? 'A guardar…' : 'Guardar'}
+            {busy ? 'Salvando…' : 'Salvar'}
           </button>
         </>
       }
@@ -63,7 +63,7 @@ function ClientForm({ client, onClose, onSaved }) {
           <Field label="Telefone" error={errors.phone}>
             <input value={form.phone} onChange={set('phone')} maxLength={30} />
           </Field>
-          <Field label="Morada" error={errors.address}>
+          <Field label="Endereço" error={errors.address}>
             <input value={form.address} onChange={set('address')} />
           </Field>
           <Field label="Cidade" error={errors.city}>
@@ -118,7 +118,7 @@ export default function ClientsPage() {
     try {
       await api.delete(`/clients/${deleting.id}`)
       setClients((list) => list.filter((c) => c.id !== deleting.id))
-      toast.success('Cliente eliminado')
+      toast.success('Cliente excluído')
       setDeleting(null)
     } catch (err) {
       toast.error(errorMessage(err))
@@ -127,7 +127,7 @@ export default function ClientsPage() {
 
   return (
     <>
-      <PageHeader title="Clientes" subtitle={`${clients.length} clientes registados`}>
+      <PageHeader title="Clientes" subtitle={`${clients.length} clientes registrados`}>
         <button className="btn btn-primary" onClick={() => setEditing({})}>
           <Icon name="plus" /> Novo cliente
         </button>
@@ -154,7 +154,7 @@ export default function ClientsPage() {
             <thead>
               <tr>
                 <th>Cliente</th>
-                <th>Contacto</th>
+                <th>Contato</th>
                 <th>Localização</th>
                 <th className="num">Tarefas</th>
                 <th aria-label="Ações" />
@@ -186,7 +186,7 @@ export default function ClientsPage() {
                       <Icon name="edit" />
                     </button>
                     {canDeleteClients && (
-                      <button className="icon-btn danger" onClick={() => setDeleting(c)} title="Eliminar" aria-label={`Eliminar ${c.name}`}>
+                      <button className="icon-btn danger" onClick={() => setDeleting(c)} title="Excluir" aria-label={`Excluir ${c.name}`}>
                         <Icon name="trash" />
                       </button>
                     )}
@@ -201,11 +201,11 @@ export default function ClientsPage() {
       {editing && <ClientForm client={editing.id ? editing : null} onClose={() => setEditing(null)} onSaved={onSaved} />}
       {deleting && (
         <ConfirmDialog
-          title="Eliminar cliente"
+          title="Excluir cliente"
           message={
             deleting.taskCount > 0
               ? `"${deleting.name}" e as suas ${deleting.taskCount} tarefas serão eliminados permanentemente.`
-              : `"${deleting.name}" será eliminado permanentemente.`
+              : `"${deleting.name}" será excluído permanentemente.`
           }
           onConfirm={remove}
           onClose={() => setDeleting(null)}

@@ -5,8 +5,8 @@ import Icon from '../components/Icon'
 import { Field } from '../components/ui'
 
 const DEMO_ACCOUNTS = [
-  { email: 'admin@example.com', role: 'Administrador', note: 'Acesso total, incluindo utilizadores' },
-  { email: 'manager@example.com', role: 'Gestor', note: 'Pode eliminar clientes' },
+  { email: 'admin@example.com', role: 'Administrador', note: 'Acesso total, incluindo usuários' },
+  { email: 'manager@example.com', role: 'Gestor', note: 'Pode excluir clientes' },
   { email: 'user@example.com', role: 'Colaborador', note: 'Gere clientes e tarefas' },
 ]
 const DEMO_PASSWORD = 'password123'
@@ -53,8 +53,8 @@ export default function LoginPage() {
             <small>Gestão de clientes e tarefas</small>
           </div>
         </div>
-        <h1>Clientes, tarefas e equipa num só lugar.</h1>
-        <p>Plataforma full stack com Spring Boot, PostgreSQL e React, com autenticação JWT e controlo de acesso por perfil.</p>
+        <h1>Clientes, tarefas e equipe num só lugar.</h1>
+        <p>Plataforma full stack com Spring Boot, PostgreSQL e React, com autenticação JWT e controle de acesso por perfil.</p>
         <ul className="hero-features">
           <li><Icon name="building" /> Gestão completa de clientes</li>
           <li><Icon name="board" /> Quadro de tarefas com arrastar e largar</li>

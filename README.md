@@ -19,7 +19,7 @@ O Nexo é uma aplicação web full stack onde uma equipa regista os seus cliente
 
 ## Demo Online
 
-**[Nexo Demo · nexo-system.vercel.app](https://nexo-system.vercel.app)** — Demonstração ao vivo com dados simulados (login: `admin@example.com`, senha: `password123`).
+**[Nexo Demo · nexo-system.vercel.app](https://nexo-system.vercel.app)** — Demonstração ao vivo com dados simulados (login: `admin@example.com`, senha: `password123`). No quadro, clique no estado de um cartão para avançá-lo (Pendente → Em progresso → Concluída) ou arraste-o entre colunas.
 
 ## Experimentar
 
