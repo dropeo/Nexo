@@ -109,8 +109,11 @@ function TaskForm({ task, clients, users, currentUserId, onClose, onSaved, onDel
   )
 }
 
-function TaskCard({ task, onOpen, onDragStart }) {
+function TaskCard({ task, onOpen, onChangeStatus, onDragStart }) {
   const overdue = isOverdue(task)
+  const statusObj = STATUSES[task.status]
+  const nextStatus = task.status === 'PENDING' ? 'IN_PROGRESS' : task.status === 'IN_PROGRESS' ? 'COMPLETED' : 'PENDING'
+
   return (
     <article
       className={`task-card ${overdue ? 'overdue' : ''}`}
@@ -122,6 +125,14 @@ function TaskCard({ task, onOpen, onDragStart }) {
     >
       <div className="task-card-top">
         <PriorityBadge priority={task.priority} />
+        <button
+          className={`status-btn tone-${statusObj.tone}`}
+          onClick={(e) => { e.stopPropagation(); onChangeStatus(task, nextStatus) }}
+          title={`Mudar para ${STATUSES[nextStatus].label}`}
+          type="button"
+        >
+          {statusObj.label}
+        </button>
         {task.dueDate && (
           <span className={`task-due ${overdue ? 'is-overdue' : ''}`}>
             <Icon name={overdue ? 'alert' : 'calendar'} size={13} />
@@ -302,7 +313,7 @@ export default function TasksPage() {
                 </header>
                 <div className="board-column-body">
                   {column.map((t) => (
-                    <TaskCard key={t.id} task={t} onOpen={setEditing} onDragStart={onDragStart} />
+                    <TaskCard key={t.id} task={t} onOpen={setEditing} onChangeStatus={changeStatus} onDragStart={onDragStart} />
                   ))}
                   {column.length === 0 && <p className="board-empty">Sem tarefas</p>}
                 </div>

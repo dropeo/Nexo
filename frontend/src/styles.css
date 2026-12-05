@@ -313,6 +313,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .task-due { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-3); font-weight: 500; }
 .task-due.is-overdue { color: var(--danger-fg); font-weight: 700; }
+.status-btn {
+  padding: 4px 10px; font-size: 11px; font-weight: 600; border: none; border-radius: 6px;
+  cursor: pointer; transition: opacity .15s, transform .15s; white-space: nowrap;
+}
+.status-btn:hover { opacity: .8; transform: scale(1.05); }
+.status-btn.tone-neutral { background: var(--neutral-bg); color: var(--neutral-fg); }
+.status-btn.tone-info { background: var(--info-bg); color: var(--info-fg); }
+.status-btn.tone-success { background: var(--success-bg); color: var(--success-fg); }
+.status-btn.tone-warning { background: var(--warning-bg); color: var(--warning-fg); }
+.status-btn.tone-danger { background: var(--danger-bg); color: var(--danger-fg); }
 .task-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
 .task-client { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
