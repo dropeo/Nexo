@@ -58,12 +58,12 @@ function TaskForm({ task, clients, users, currentUserId, onClose, onSaved, onDel
         <>
           {task && onDelete && (
             <button className="btn btn-ghost danger push-left" type="button" onClick={() => onDelete(task)}>
-              <Icon name="trash" /> Eliminar
+              <Icon name="trash" /> Excluir
             </button>
           )}
           <button className="btn btn-ghost" onClick={onClose} type="button">Cancelar</button>
           <button className="btn btn-primary" form="task-form" disabled={busy}>
-            {busy ? 'A guardar…' : 'Guardar'}
+            {busy ? 'Salvando…' : 'Salvar'}
           </button>
         </>
       }
@@ -229,7 +229,7 @@ export default function TasksPage() {
     try {
       await api.delete(`/tasks/${deleting.id}`)
       setTasks((list) => list.filter((t) => t.id !== deleting.id))
-      toast.success('Tarefa eliminada')
+      toast.success('Tarefa excluída')
       setDeleting(null)
       setEditing(null)
     } catch (err) {
@@ -381,8 +381,8 @@ export default function TasksPage() {
       )}
       {deleting && (
         <ConfirmDialog
-          title="Eliminar tarefa"
-          message={`"${deleting.title}" será eliminada permanentemente.`}
+          title="Excluir tarefa"
+          message={`"${deleting.title}" será excluída permanentemente.`}
           onConfirm={remove}
           onClose={() => setDeleting(null)}
         />

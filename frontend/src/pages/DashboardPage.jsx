@@ -88,7 +88,7 @@ export default function DashboardPage() {
       {error && <div className="alert alert-error"><Icon name="alert" />{error}</div>}
 
       <div className="stats-grid">
-        <StatCard icon="building" label="Clientes" value={clients.length} detail="registados" />
+        <StatCard icon="building" label="Clientes" value={clients.length} detail="registrados" />
         <StatCard icon="clock" label="Tarefas ativas" value={stats.active.length} detail={`${stats.mine.length} atribuídas a si`} tone="info" />
         <StatCard icon="alert" label="Em atraso" value={stats.overdue.length} detail="prazo ultrapassado" tone={stats.overdue.length ? 'danger' : 'success'} />
         <StatCard icon="trend" label="Taxa de conclusão" value={`${stats.completionRate}%`} detail="excluindo canceladas" tone="success" />

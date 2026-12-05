@@ -32,7 +32,7 @@ function UserForm({ user, isSelf, onClose, onSaved }) {
       const { data } = user
         ? await api.put(`/users/${user.id}`, payload)
         : await api.post('/users', payload)
-      toast.success(user ? 'Utilizador atualizado' : 'Utilizador criado')
+      toast.success(user ? 'Usuário atualizado' : 'Usuário criado')
       onSaved(data)
     } catch (err) {
       setErrors(fieldErrors(err))
@@ -43,13 +43,13 @@ function UserForm({ user, isSelf, onClose, onSaved }) {
 
   return (
     <Modal
-      title={user ? 'Editar utilizador' : 'Novo utilizador'}
+      title={user ? 'Editar usuário' : 'Novo usuário'}
       onClose={onClose}
       footer={
         <>
           <button className="btn btn-ghost" onClick={onClose} type="button">Cancelar</button>
           <button className="btn btn-primary" form="user-form" disabled={busy}>
-            {busy ? 'A guardar…' : 'Guardar'}
+            {busy ? 'Salvando…' : 'Salvar'}
           </button>
         </>
       }
@@ -128,7 +128,7 @@ export default function UsersPage() {
     try {
       await api.delete(`/users/${deleting.id}`)
       setUsers((list) => list.filter((u) => u.id !== deleting.id))
-      toast.success('Utilizador eliminado')
+      toast.success('Usuário excluído')
       setDeleting(null)
     } catch (err) {
       toast.error(errorMessage(err))
@@ -138,9 +138,9 @@ export default function UsersPage() {
 
   return (
     <>
-      <PageHeader title="Utilizadores" subtitle="Gira quem tem acesso à plataforma e com que perfil.">
+      <PageHeader title="Usuários" subtitle="Gira quem tem acesso à plataforma e com que perfil.">
         <button className="btn btn-primary" onClick={() => setEditing({})}>
-          <Icon name="plus" /> Novo utilizador
+          <Icon name="plus" /> Novo usuário
         </button>
       </PageHeader>
 
@@ -151,7 +151,7 @@ export default function UsersPage() {
           <table className="table">
             <thead>
               <tr>
-                <th>Utilizador</th>
+                <th>Usuário</th>
                 <th>Perfil</th>
                 <th>Estado</th>
                 <th>Criado em</th>
@@ -178,7 +178,7 @@ export default function UsersPage() {
                       <Icon name="edit" />
                     </button>
                     {u.id !== me.id && (
-                      <button className="icon-btn danger" onClick={() => setDeleting(u)} title="Eliminar" aria-label={`Eliminar ${u.fullName}`}>
+                      <button className="icon-btn danger" onClick={() => setDeleting(u)} title="Excluir" aria-label={`Excluir ${u.fullName}`}>
                         <Icon name="trash" />
                       </button>
                     )}
@@ -200,8 +200,8 @@ export default function UsersPage() {
       )}
       {deleting && (
         <ConfirmDialog
-          title="Eliminar utilizador"
-          message={`A conta de ${deleting.fullName} será eliminada permanentemente.`}
+          title="Excluir usuário"
+          message={`A conta de ${deleting.fullName} será excluída permanentemente.`}
           onConfirm={remove}
           onClose={() => setDeleting(null)}
         />

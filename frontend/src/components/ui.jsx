@@ -57,7 +57,7 @@ export function EmptyState({ title, text, action }) {
   )
 }
 
-export function Spinner({ label = 'A carregar…' }) {
+export function Spinner({ label = 'Carregando…' }) {
   return (
     <div className="spinner-wrap">
       <span className="spinner" />
