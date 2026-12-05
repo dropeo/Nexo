@@ -17,6 +17,10 @@
 
 O Nexo é uma aplicação web full stack onde uma equipa regista os seus clientes, distribui tarefas por pessoas e acompanha prazos. Construí-o para pôr em prática a forma como estruturo um projeto de ponta a ponta: API REST com autenticação e regras de permissão no backend, uma interface React sem bibliotecas de UI, e tudo a correr com um único `docker compose up`.
 
+## Demo Online
+
+**[Nexo Demo · nexo-system.vercel.app](https://nexo-system.vercel.app)** — Demonstração ao vivo com dados simulados (login: `admin@example.com`, senha: `password123`).
+
 ## Experimentar
 
 Só é preciso ter o [Docker](https://docs.docker.com/get-docker/) instalado.
