@@ -56,7 +56,12 @@ public class AuthService {
         return AuthResponse.of(jwtProvider.generateToken(user.get().getId()), user.get());
     }
 
-    public AuthResponse register(RegisterRequest request) {
+    public AuthResponse register(RegisterRequest request, String clientIp) {
+        // Cada cadastro conta como tentativa: 5 por IP e o IP fica 15 min bloqueado (trava robôs)
+        String attemptKey = "register|" + clientIp;
+        loginAttempts.checkAllowed(attemptKey);
+        loginAttempts.recordFailure(attemptKey);
+
         String email = normalizeEmail(request.email());
         if (userRepository.existsByEmail(email)) {
             throw ApiException.conflict("Este email já está registado");
