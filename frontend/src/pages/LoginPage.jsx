@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth'
 import { errorMessage } from '../api'
 import Icon from '../components/Icon'
 import { Field } from '../components/ui'
+import { tilt } from '../tilt'
 
 const DEMO_ACCOUNTS = [
   { email: 'admin@example.com', role: 'Administrador', note: 'Acesso total, incluindo usuários' },
@@ -17,6 +18,8 @@ export default function LoginPage() {
   const [form, setForm] = useState({ fullName: '', email: '', password: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const panels = useRef(null)
+  useEffect(() => tilt(panels.current, 9), [])
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
 
@@ -61,6 +64,24 @@ export default function LoginPage() {
           <li><Icon name="trend" /> Dashboard com indicadores em tempo real</li>
           <li><Icon name="users" /> Perfis de Administrador, Gestor e Colaborador</li>
         </ul>
+        {/* Painéis do produto em camadas 3D: gráfico, quadro de tarefas e equipe */}
+        <div className="hero-art" aria-hidden="true">
+          <div className="panels" ref={panels}>
+            <div className="iso">
+              <div className="pnl pnl-chart">
+                <svg viewBox="0 0 200 70" preserveAspectRatio="none"><path d="M0 60 L25 52 L50 55 L75 40 L100 44 L125 28 L150 32 L175 16 L200 10" /></svg>
+                <div className="bars">{[40, 65, 50, 80, 58, 92].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</div>
+              </div>
+              <div className="pnl pnl-board">
+                {[3, 2, 1].map((n, c) => <div key={c} className="col">{Array.from({ length: n }, (_, i) => <i key={i} />)}</div>)}
+              </div>
+              <div className="pnl pnl-team">
+                <div className="avatars">{[0, 1, 2].map((i) => <i key={i} />)}</div>
+                <div className="progress"><i /></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section className="login-panel">

@@ -369,6 +369,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero-features { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .hero-features li { display: flex; align-items: center; gap: 12px; color: #e2e6f0; }
 .hero-features .icon { color: var(--gold); }
+/* Painéis em 3D: a cena dá a perspetiva, .panels inclina com o mouse (tilt.js), .iso fixa o ângulo base */
+.hero-art { height: 190px; margin-top: 8px; perspective: 1000px; }
+.panels, .iso { position: relative; height: 100%; transform-style: preserve-3d; }
+.iso { transform: rotateX(40deg) rotateZ(-24deg) translate(40px, -20px); animation: drift 7s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: rotateX(40deg) rotateZ(-20deg) translate(40px, -28px); } }
+.pnl { position: absolute; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: linear-gradient(150deg, rgba(255,255,255,.1), rgba(255,255,255,.03)); box-shadow: 0 18px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.pnl-chart { left: 0; top: 0; width: 230px; height: 130px; padding: 14px; transform: translateZ(0); }
+.pnl-chart svg { position: absolute; inset: 14px 14px auto; width: calc(100% - 28px); height: 60px; fill: none; stroke: var(--gold); stroke-width: 2; }
+.bars { position: absolute; left: 14px; right: 14px; bottom: 12px; height: 40px; display: flex; align-items: flex-end; gap: 8px; }
+.bars i { flex: 1; border-radius: 3px 3px 0 0; background: rgba(255,255,255,.22); }
+.pnl-board { left: 110px; top: 40px; width: 200px; height: 110px; padding: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; transform: translateZ(45px); }
+.col { display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 6px; background: rgba(0,0,0,.18); }
+.col i { height: 16px; border-radius: 4px; background: rgba(255,255,255,.3); }
+.col:first-child i:first-child { background: var(--gold); }
+.pnl-team { left: 200px; top: 100px; width: 150px; height: 66px; padding: 12px; display: flex; flex-direction: column; gap: 10px; transform: translateZ(90px); background: linear-gradient(150deg, rgba(168,132,75,.35), rgba(168,132,75,.12)); border-color: rgba(214,180,120,.45); }
+.avatars { display: flex; }
+.avatars i { width: 22px; height: 22px; border-radius: 50%; margin-right: -6px; border: 2px solid #1a2f52; background: linear-gradient(135deg, #e8d3a8, #a8844b); }
+.progress { height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); overflow: hidden; }
+.progress i { display: block; width: 68%; height: 100%; background: #fff; }
 
 .login-panel { display: grid; place-items: center; padding: 40px 24px; }
 .login-card { width: 100%; max-width: 400px; }
@@ -408,7 +427,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
   }
   .content { padding: 20px 16px 40px; }
   .login-page { grid-template-columns: 1fr; }
-  .login-hero { padding: 40px 24px; }
+  .login-hero { padding: 40px 24px; overflow: hidden; }
+  .hero-art { height: 160px; }
+  .iso { animation-name: drift-sm; transform: rotateX(40deg) rotateZ(-24deg) translate(10px, -30px) scale(.85); }
+  @keyframes drift-sm { to { transform: rotateX(40deg) rotateZ(-20deg) translate(10px, -36px) scale(.85); } }
   .login-hero h1 { font-size: 28px; }
   .hero-features { display: none; }
 }
