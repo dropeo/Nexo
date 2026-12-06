@@ -99,7 +99,7 @@ class AuthServiceTest {
             return u;
         });
 
-        AuthResponse response = service.register(new RegisterRequest("Novo", "New@Example.com", "secret-pass"));
+        AuthResponse response = service.register(new RegisterRequest("Novo", "New@Example.com", "secret-pass"), "10.0.0.1");
 
         assertThat(response.user().role()).isEqualTo("USER");
         verify(users).save(argThat(u -> !u.getPassword().equals("secret-pass")
@@ -110,8 +110,23 @@ class AuthServiceTest {
     void registerRejectsDuplicateEmail() {
         when(users.existsByEmail("ana@example.com")).thenReturn(true);
 
-        assertThatThrownBy(() -> service.register(new RegisterRequest("Ana", "ana@example.com", "secret-pass")))
+        assertThatThrownBy(() -> service.register(new RegisterRequest("Ana", "ana@example.com", "secret-pass"), "10.0.0.1"))
                 .extracting(e -> ((ApiException) e).getStatus())
                 .isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    @Test
+    void registerBlocksAnIpAfterFiveSignUps() {
+        when(users.existsByEmail(anyString())).thenReturn(false);
+        when(users.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+        for (int i = 0; i < 5; i++) {
+            service.register(new RegisterRequest("Bot", "bot" + i + "@example.com", "secret-pass"), "10.0.0.9");
+        }
+
+        assertThatThrownBy(() -> service.register(new RegisterRequest("Bot", "bot5@example.com", "secret-pass"), "10.0.0.9"))
+                .extracting(e -> ((ApiException) e).getStatus())
+                .isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+        // Outro IP continua a poder registar-se
+        service.register(new RegisterRequest("Ana", "ana2@example.com", "secret-pass"), "10.0.0.10");
     }
 }
