@@ -35,6 +35,9 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+button, a, [role='button'] { touch-action: manipulation; }
+button { user-select: none; -webkit-user-select: none; }
 html, body, #root { height: 100%; }
 body {
   margin: 0;
@@ -63,13 +66,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn:disabled { opacity: .6; cursor: not-allowed; }
 .btn:focus-visible, .icon-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 1px 2px rgba(14,29,56,.25); }
-.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
 .btn-ghost { background: transparent; color: var(--text-2); border-color: var(--border); }
-.btn-ghost:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
 .btn-ghost.danger { color: var(--danger-fg); border-color: transparent; }
-.btn-ghost.danger:hover { background: var(--danger-bg); }
 .btn-danger { background: var(--danger); color: #fff; }
-.btn-danger:hover:not(:disabled) { background: #d23b40; }
 .btn-block { width: 100%; height: 42px; }
 .push-left { margin-right: auto; }
 
@@ -79,8 +78,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border: none; border-radius: 8px; background: transparent;
   color: var(--text-3); cursor: pointer; transition: background .15s, color .15s;
 }
-.icon-btn:hover { background: var(--neutral-bg); color: var(--text); }
-.icon-btn.danger:hover { background: var(--danger-bg); color: var(--danger-fg); }
 
 /* ---------- Form ---------- */
 .form { display: flex; flex-direction: column; gap: 16px; }
@@ -173,7 +170,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px;
   border-radius: 8px; font-weight: 500; transition: background .15s, color .15s;
 }
-.nav-link:hover { background: var(--sidebar-2); color: #fff; }
 .nav-link.active { background: var(--sidebar-2); color: #fff; box-shadow: inset 2px 0 0 var(--gold); }
 .nav-link.active .icon { color: var(--gold); }
 .sidebar-user {
@@ -185,7 +181,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sidebar-user-info strong { display: block; color: #fff; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sidebar-user-info small { font-size: 12px; }
 .sidebar-user .icon-btn { color: var(--sidebar-text); }
-.sidebar-user .icon-btn:hover { background: var(--sidebar-2); color: #fff; }
 .sidebar-backdrop { display: none; }
 
 .main { flex: 1; min-width: 0; margin-left: 248px; }
@@ -204,7 +199,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .search input { padding-left: 38px; }
 
 .link { color: var(--primary); font-weight: 600; font-size: 13px; }
-.link:hover { text-decoration: underline; }
 
 /* ---------- Tables ---------- */
 .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow-x: auto; box-shadow: var(--shadow-sm); }
@@ -215,7 +209,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .table td { padding: 14px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .table tbody tr:last-child td { border-bottom: none; }
-.table tbody tr:hover { background: var(--surface-2); }
 .table tr.clickable { cursor: pointer; }
 .table .num { text-align: center; }
 .row-actions { text-align: right; white-space: nowrap; width: 1%; }
@@ -306,7 +299,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 12px; cursor: grab; box-shadow: var(--shadow-sm);
   transition: box-shadow .15s, transform .15s, border-color .15s;
 }
-.task-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); border-color: var(--border-strong); }
 .task-card:active { cursor: grabbing; }
 .task-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .task-card.overdue { border-left: 3px solid var(--danger); }
@@ -322,7 +314,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 4px 10px; font-size: 11px; font-weight: 600; border: none; border-radius: 6px;
   cursor: pointer; transition: opacity .15s, transform .15s; white-space: nowrap;
 }
-.status-btn:hover { opacity: .8; transform: scale(1.05); }
 .status-btn.tone-neutral { background: var(--neutral-bg); color: var(--neutral-fg); }
 .status-btn.tone-info { background: var(--info-bg); color: var(--info-fg); }
 .status-btn.tone-success { background: var(--success-bg); color: var(--success-fg); }
@@ -337,7 +328,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: rgba(15, 20, 35, .5); backdrop-filter: blur(2px); animation: fade .15s ease;
 }
 .modal {
-  width: 100%; max-height: calc(100vh - 40px); display: flex; flex-direction: column;
+  width: 100%; max-height: calc(100dvh - 40px); display: flex; flex-direction: column;
   background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); animation: pop .18s ease;
 }
 .modal-sm { max-width: 420px; }
@@ -362,7 +353,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .toast-success .icon:first-child { color: #4ade80; }
 .toast-error .icon:first-child { color: #f87171; }
 .toast .icon-btn { color: #9aa3b8; width: 26px; height: 26px; }
-.toast .icon-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
 
 /* ---------- Login ---------- */
 .login-page { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100%; }
@@ -394,7 +384,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 10px 12px; text-align: left; background: var(--surface); border: 1px solid var(--border);
   border-radius: 8px; cursor: pointer; transition: border-color .15s, background .15s;
 }
-.demo-account:hover:not(:disabled) { border-color: var(--gold); background: var(--surface-2); }
 .demo-account strong { display: block; font-size: 13px; }
 .demo-account small { display: block; color: var(--text-3); font-size: 12px; }
 .demo-note { font-size: 12px; color: var(--text-2); text-align: right; }
@@ -437,4 +426,41 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .demo-note { display: none; }
   .page-actions { width: 100%; }
   .page-actions .btn-primary { flex: 1; }
+}
+
+/* Hover só com mouse: no toque o estado ficaria preso depois do clique */
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-ghost:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+  .btn-ghost.danger:hover { background: var(--danger-bg); }
+  .btn-danger:hover:not(:disabled) { background: #d23b40; }
+  .icon-btn:hover { background: var(--neutral-bg); color: var(--text); }
+  .icon-btn.danger:hover { background: var(--danger-bg); color: var(--danger-fg); }
+  .nav-link:hover { background: var(--sidebar-2); color: #fff; }
+  .sidebar-user .icon-btn:hover { background: var(--sidebar-2); color: #fff; }
+  .link:hover { text-decoration: underline; }
+  .table tbody tr:hover { background: var(--surface-2); }
+  .task-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); border-color: var(--border-strong); }
+  .status-btn:hover { opacity: .8; transform: scale(1.05); }
+  .toast .icon-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .demo-account:hover:not(:disabled) { border-color: var(--gold); background: var(--surface-2); }
+}
+
+/* Toque: campos com 16px, senão o Safari do iPhone dá zoom ao focar */
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 16px; }
+}
+
+/* Celular: tabelas viram lista de cartões e o quadro encaixa coluna a coluna */
+@media (max-width: 640px) {
+  .table thead { display: none; }
+  .table, .table tbody { display: block; }
+  .table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .table tbody tr:last-child { border-bottom: none; }
+  .table td { padding: 0; border: 0; }
+  .table td.row-actions { grid-area: 1 / 2; align-self: start; }
+  .table td:not(:first-child):not(.row-actions) { grid-column: 1 / -1; font-size: 13px; color: var(--text-2); }
+  .table .num { text-align: left; }
+  .board { grid-template-columns: repeat(4, 86%); scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+  .board-column { scroll-snap-align: start; }
 }
