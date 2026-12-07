@@ -486,3 +486,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .board { grid-template-columns: repeat(4, 86%); scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
   .board-column { scroll-snap-align: start; }
 }
+
+/* ---------- PT | EN ---------- */
+.lang-switch { display: inline-flex; align-items: center; gap: 2px; font: 600 11px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: .08em; }
+.lang-switch button { background: none; border: 0; padding: 4px 3px; cursor: pointer; color: inherit; opacity: .5; transition: opacity .15s, color .15s; }
+.lang-switch button[aria-pressed='true'] { opacity: 1; color: var(--gold); }
+.lang-switch button:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; border-radius: 3px; }
+.lang-sep { opacity: .35; padding: 0 2px; }
+.sidebar-lang { align-self: flex-start; margin: 0 8px 12px; color: var(--sidebar-text); }
+.login-panel { position: relative; }
+.login-lang { position: absolute; top: 20px; right: 24px; color: var(--text-2); }
+.login-lang button[aria-pressed='true'] { color: var(--primary); }
+.mobile-bar .lang-switch { margin-left: auto; margin-right: 10px; }
+@media (hover: hover) and (pointer: fine) { .lang-switch button:hover { opacity: 1; } }
+.mobile-bar .lang-switch button[aria-pressed='true'] { color: var(--primary); }

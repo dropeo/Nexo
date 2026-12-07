@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { demoAdapter } from './demo.js'
+import { td, tr } from './i18n'
 
 export const TOKEN_KEY = 'nexo_token'
 
@@ -31,15 +32,16 @@ api.interceptors.response.use(
   }
 )
 
-export function errorMessage(error, fallback = 'Ocorreu um erro inesperado') {
-  if (error?.response?.data?.message) return error.response.data.message
-  if (error?.response?.status === 429) return 'Demasiados pedidos. Aguarde um pouco e tente novamente.'
-  if (error?.request && !error.response) return 'Não foi possível contactar o servidor'
+export function errorMessage(error, fallback = tr('Ocorreu um erro inesperado', 'Something went wrong')) {
+  if (error?.response?.data?.message) return td(error.response.data.message)
+  if (error?.response?.status === 429) return tr('Demasiados pedidos. Aguarde um pouco e tente novamente.', 'Too many requests. Wait a moment and try again.')
+  if (error?.request && !error.response) return tr('Não foi possível contactar o servidor', 'Could not reach the server')
   return fallback
 }
 
 export function fieldErrors(error) {
-  return error?.response?.data?.fields || {}
+  const fields = error?.response?.data?.fields || {}
+  return Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, td(v)]))
 }
 
 export default api

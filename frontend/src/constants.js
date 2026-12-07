@@ -1,21 +1,23 @@
+import { tr } from './i18n'
+
 export const STATUSES = {
-  PENDING: { label: 'Pendente', tone: 'neutral' },
-  IN_PROGRESS: { label: 'Em progresso', tone: 'info' },
-  COMPLETED: { label: 'Concluída', tone: 'success' },
-  CANCELLED: { label: 'Cancelada', tone: 'muted' },
+  PENDING: { get label() { return tr('Pendente', 'Pending') }, tone: 'neutral' },
+  IN_PROGRESS: { get label() { return tr('Em progresso', 'In progress') }, tone: 'info' },
+  COMPLETED: { get label() { return tr('Concluída', 'Completed') }, tone: 'success' },
+  CANCELLED: { get label() { return tr('Cancelada', 'Cancelled') }, tone: 'muted' },
 }
 
 export const PRIORITIES = {
-  LOW: { label: 'Baixa', tone: 'muted' },
-  MEDIUM: { label: 'Média', tone: 'info' },
-  HIGH: { label: 'Alta', tone: 'warning' },
-  CRITICAL: { label: 'Crítica', tone: 'danger' },
+  LOW: { get label() { return tr('Baixa', 'Low') }, tone: 'muted' },
+  MEDIUM: { get label() { return tr('Média', 'Medium') }, tone: 'info' },
+  HIGH: { get label() { return tr('Alta', 'High') }, tone: 'warning' },
+  CRITICAL: { get label() { return tr('Crítica', 'Critical') }, tone: 'danger' },
 }
 
 export const ROLES = {
-  ADMIN: { label: 'Administrador', tone: 'danger' },
-  MANAGER: { label: 'Gestor', tone: 'warning' },
-  USER: { label: 'Colaborador', tone: 'info' },
+  ADMIN: { get label() { return tr('Administrador', 'Administrator') }, tone: 'danger' },
+  MANAGER: { get label() { return tr('Gestor', 'Manager') }, tone: 'warning' },
+  USER: { get label() { return tr('Colaborador', 'Team member') }, tone: 'info' },
 }
 
 export const isActive = (task) => task.status === 'PENDING' || task.status === 'IN_PROGRESS'
@@ -42,13 +44,13 @@ export function formatDate(isoDate) {
 }
 
 export function dueLabel(isoDate) {
-  if (!isoDate) return 'Sem prazo'
+  if (!isoDate) return tr('Sem prazo', 'No due date')
   const days = daysUntil(isoDate)
-  if (days === 0) return 'Hoje'
-  if (days === 1) return 'Amanhã'
-  if (days === -1) return 'Ontem'
-  if (days < 0) return `Há ${-days} dias`
-  if (days <= 7) return `Em ${days} dias`
+  if (days === 0) return tr('Hoje', 'Today')
+  if (days === 1) return tr('Amanhã', 'Tomorrow')
+  if (days === -1) return tr('Ontem', 'Yesterday')
+  if (days < 0) return tr(`Há ${-days} dias`, `${-days} days ago`)
+  if (days <= 7) return tr(`Em ${days} dias`, `In ${days} days`)
   return formatDate(isoDate)
 }
 

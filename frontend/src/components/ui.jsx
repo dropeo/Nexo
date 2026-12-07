@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import { PRIORITIES, ROLES, STATUSES, initials } from '../constants'
 
 export function Badge({ tone = 'neutral', children }) {
@@ -57,7 +58,7 @@ export function EmptyState({ title, text, action }) {
   )
 }
 
-export function Spinner({ label = 'Carregando…' }) {
+export function Spinner({ label = tr('Carregando…', 'Loading…') }) {
   return (
     <div className="spinner-wrap">
       <span className="spinner" />

@@ -4,11 +4,13 @@ import { errorMessage } from '../api'
 import Icon from '../components/Icon'
 import { Field } from '../components/ui'
 import { tilt } from '../tilt'
+import LangSwitch from '../components/LangSwitch'
+import { tr } from '../i18n'
 
 const DEMO_ACCOUNTS = [
-  { email: 'admin@example.com', role: 'Administrador', note: 'Acesso total, incluindo usuários' },
-  { email: 'manager@example.com', role: 'Gestor', note: 'Pode excluir clientes' },
-  { email: 'user@example.com', role: 'Colaborador', note: 'Gere clientes e tarefas' },
+  { email: 'admin@example.com', role: ['Administrador', 'Administrator'], note: ['Acesso total, incluindo usuários', 'Full access, including users'] },
+  { email: 'manager@example.com', role: ['Gestor', 'Manager'], note: ['Pode excluir clientes', 'Can delete clients'] },
+  { email: 'user@example.com', role: ['Colaborador', 'Team member'], note: ['Gere clientes e tarefas', 'Manages clients and tasks'] },
 ]
 const DEMO_PASSWORD = 'password123'
 
@@ -29,7 +31,7 @@ export default function LoginPage() {
     try {
       await action()
     } catch (err) {
-      setError(errorMessage(err, 'Não foi possível entrar'))
+      setError(errorMessage(err, tr('Não foi possível entrar', 'Could not sign in')))
       setBusy(false)
     }
   }
@@ -53,16 +55,16 @@ export default function LoginPage() {
           <span className="brand-mark">N</span>
           <div>
             <strong>Nexo</strong>
-            <small>Gestão de clientes e tarefas</small>
+            <small>{tr('Gestão de clientes e tarefas', 'Client and task management')}</small>
           </div>
         </div>
-        <h1>Clientes, tarefas e equipe num só lugar.</h1>
-        <p>Organize clientes, distribua tarefas e acompanhe o andamento da equipe, cada pessoa com o acesso certo.</p>
+        <h1>{tr('Clientes, tarefas e equipe num só lugar.', 'Clients, tasks and team in one place.')}</h1>
+        <p>{tr('Organize clientes, distribua tarefas e acompanhe o andamento da equipe, cada pessoa com o acesso certo.', 'Organise clients, hand out tasks and follow the team’s progress, each person with the right access.')}</p>
         <ul className="hero-features">
-          <li><Icon name="building" /> Gestão completa de clientes</li>
-          <li><Icon name="board" /> Quadro de tarefas com arrastar e largar</li>
-          <li><Icon name="trend" /> Dashboard com indicadores em tempo real</li>
-          <li><Icon name="users" /> Perfis de Administrador, Gestor e Colaborador</li>
+          <li><Icon name="building" /> {tr('Gestão completa de clientes', 'Full client management')}</li>
+          <li><Icon name="board" /> {tr('Quadro de tarefas com arrastar e largar', 'Drag-and-drop task board')}</li>
+          <li><Icon name="trend" /> {tr('Dashboard com indicadores em tempo real', 'Real-time dashboard')}</li>
+          <li><Icon name="users" /> {tr('Perfis de Administrador, Gestor e Colaborador', 'Administrator, Manager and Team member roles')}</li>
         </ul>
         {/* Painéis do produto em camadas 3D: gráfico, quadro de tarefas e equipe */}
         <div className="hero-art" aria-hidden="true">
@@ -85,26 +87,27 @@ export default function LoginPage() {
       </section>
 
       <section className="login-panel">
+        <LangSwitch className="login-lang" />
         <div className="login-card">
           <div className="segmented">
             <button className={mode === 'login' ? 'active' : ''} onClick={() => switchMode('login')} type="button">
-              Entrar
+              {tr('Entrar', 'Sign in')}
             </button>
             <button className={mode === 'register' ? 'active' : ''} onClick={() => switchMode('register')} type="button">
-              Criar conta
+              {tr('Criar conta', 'Create account')}
             </button>
           </div>
 
           <form onSubmit={submit} className="form">
             {mode === 'register' && (
-              <Field label="Nome completo" required>
+              <Field label={tr('Nome completo', 'Full name')} required>
                 <input value={form.fullName} onChange={set('fullName')} required autoComplete="name" />
               </Field>
             )}
             <Field label="Email" required>
               <input type="email" value={form.email} onChange={set('email')} required autoComplete="email" />
             </Field>
-            <Field label="Senha" required hint={mode === 'register' ? 'Mínimo de 8 caracteres' : undefined}>
+            <Field label={tr('Senha', 'Password')} required hint={mode === 'register' ? tr('Mínimo de 8 caracteres', 'At least 8 characters') : undefined}>
               <input
                 type="password"
                 value={form.password}
@@ -119,12 +122,12 @@ export default function LoginPage() {
             {error && <div className="alert alert-error"><Icon name="alert" />{error}</div>}
 
             <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
-              {busy ? 'Aguarde…' : mode === 'login' ? 'Entrar' : 'Criar conta'}
+              {busy ? tr('Aguarde…', 'Please wait…') : mode === 'login' ? tr('Entrar', 'Sign in') : tr('Criar conta', 'Create account')}
             </button>
           </form>
 
           <div className="demo-box">
-            <p className="demo-title">Contas de demonstração <span>senha: {DEMO_PASSWORD}</span></p>
+            <p className="demo-title">{tr('Contas de demonstração', 'Demo accounts')} <span>{tr('senha', 'password')}: {DEMO_PASSWORD}</span></p>
             {DEMO_ACCOUNTS.map((acc) => (
               <button
                 key={acc.email}
@@ -134,10 +137,10 @@ export default function LoginPage() {
                 onClick={() => run(() => login(acc.email, DEMO_PASSWORD))}
               >
                 <div>
-                  <strong>{acc.role}</strong>
+                  <strong>{tr(...acc.role)}</strong>
                   <small>{acc.email}</small>
                 </div>
-                <span className="demo-note">{acc.note}</span>
+                <span className="demo-note">{tr(...acc.note)}</span>
               </button>
             ))}
           </div>
