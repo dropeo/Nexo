@@ -6,6 +6,7 @@ import { PRIORITIES, STATUSES, dueLabel, formatDate, isActive, isOverdue } from 
 import { useToast } from '../components/Toast'
 import Modal, { ConfirmDialog } from '../components/Modal'
 import Icon from '../components/Icon'
+import { td, tr } from '../i18n'
 import { Avatar, EmptyState, Field, PageHeader, PriorityBadge, Spinner } from '../components/ui'
 
 function TaskForm({ task, clients, users, currentUserId, onClose, onSaved, onDelete }) {
@@ -40,7 +41,7 @@ function TaskForm({ task, clients, users, currentUserId, onClose, onSaved, onDel
       const { data } = task
         ? await api.put(`/tasks/${task.id}`, payload)
         : await api.post('/tasks', payload)
-      toast.success(task ? 'Tarefa atualizada' : 'Tarefa criada')
+      toast.success(task ? tr('Tarefa atualizada', 'Task updated') : tr('Tarefa criada', 'Task created'))
       onSaved(data)
     } catch (err) {
       setErrors(fieldErrors(err))
@@ -51,56 +52,56 @@ function TaskForm({ task, clients, users, currentUserId, onClose, onSaved, onDel
 
   return (
     <Modal
-      title={task ? 'Editar tarefa' : 'Nova tarefa'}
+      title={task ? tr('Editar tarefa', 'Edit task') : tr('Nova tarefa', 'New task')}
       onClose={onClose}
       size="lg"
       footer={
         <>
           {task && onDelete && (
             <button className="btn btn-ghost danger push-left" type="button" onClick={() => onDelete(task)}>
-              <Icon name="trash" /> Excluir
+              <Icon name="trash" /> {tr('Excluir', 'Delete')}
             </button>
           )}
-          <button className="btn btn-ghost" onClick={onClose} type="button">Cancelar</button>
+          <button className="btn btn-ghost" onClick={onClose} type="button">{tr('Cancelar', 'Cancel')}</button>
           <button className="btn btn-primary" form="task-form" disabled={busy}>
-            {busy ? 'Salvando…' : 'Salvar'}
+            {busy ? tr('Salvando…', 'Saving…') : tr('Salvar', 'Save')}
           </button>
         </>
       }
     >
       <form id="task-form" className="form" onSubmit={submit}>
         {error && <div className="alert alert-error"><Icon name="alert" />{error}</div>}
-        <Field label="Título" required error={errors.title}>
+        <Field label={tr('Título', 'Title')} required error={errors.title}>
           <input value={form.title} onChange={set('title')} required maxLength={200} autoFocus />
         </Field>
-        <Field label="Descrição" error={errors.description}>
+        <Field label={tr('Descrição', 'Description')} error={errors.description}>
           <textarea rows={4} value={form.description} onChange={set('description')} />
         </Field>
         <div className="form-grid">
-          <Field label="Cliente" required error={errors.clientId}>
+          <Field label={tr('Cliente', 'Client')} required error={errors.clientId}>
             <select value={form.clientId} onChange={set('clientId')} required>
-              <option value="" disabled>Selecione um cliente</option>
+              <option value="" disabled>{tr('Selecione um cliente', 'Select a client')}</option>
               {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </Field>
-          <Field label="Responsável" error={errors.ownerId}>
+          <Field label={tr('Responsável', 'Assignee')} error={errors.ownerId}>
             <select value={form.ownerId} onChange={set('ownerId')}>
               {users.filter((u) => u.active || u.id === Number(form.ownerId)).map((u) => (
-                <option key={u.id} value={u.id}>{u.fullName}{u.id === currentUserId ? ' (eu)' : ''}</option>
+                <option key={u.id} value={u.id}>{u.fullName}{u.id === currentUserId ? tr(' (eu)', ' (me)') : ''}</option>
               ))}
             </select>
           </Field>
-          <Field label="Estado">
+          <Field label={tr('Estado', 'Status')}>
             <select value={form.status} onChange={set('status')}>
               {Object.entries(STATUSES).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
             </select>
           </Field>
-          <Field label="Prioridade">
+          <Field label={tr('Prioridade', 'Priority')}>
             <select value={form.priority} onChange={set('priority')}>
               {Object.entries(PRIORITIES).map(([k, p]) => <option key={k} value={k}>{p.label}</option>)}
             </select>
           </Field>
-          <Field label="Prazo" error={errors.dueDate}>
+          <Field label={tr('Prazo', 'Due date')} error={errors.dueDate}>
             <input type="date" value={form.dueDate} onChange={set('dueDate')} />
           </Field>
         </div>
@@ -128,13 +129,13 @@ function TaskCard({ task, onOpen, onChangeStatus, onDragStart }) {
         <button
           className={`status-btn tone-${statusObj.tone}`}
           onClick={(e) => { e.stopPropagation(); onChangeStatus(task, nextStatus) }}
-          title={`Mudar para ${STATUSES[nextStatus].label}`}
+          title={tr(`Mudar para ${STATUSES[nextStatus].label}`, `Move to ${STATUSES[nextStatus].label}`)}
           type="button"
         >
           {statusObj.label}
         </button>
         {!isActive(task) ? (
-          <span className="task-due"><Icon name="check" size={13} />Fechada</span>
+          <span className="task-due"><Icon name="check" size={13} />{tr('Fechada', 'Closed')}</span>
         ) : task.dueDate && (
           <span className={`task-due ${overdue ? 'is-overdue' : ''}`}>
             <Icon name={overdue ? 'alert' : 'calendar'} size={13} />
@@ -142,8 +143,8 @@ function TaskCard({ task, onOpen, onChangeStatus, onDragStart }) {
           </span>
         )}
       </div>
-      <h3>{task.title}</h3>
-      {task.description && <p className="task-desc">{task.description}</p>}
+      <h3>{td(task.title)}</h3>
+      {task.description && <p className="task-desc">{td(task.description)}</p>}
       <div className="task-card-bottom">
         <span className="task-client"><Icon name="building" size={13} />{task.clientName}</span>
         <Avatar name={task.ownerName} size="xs" />
@@ -206,7 +207,7 @@ export default function TasksPage() {
     try {
       const { data } = await api.patch(`/tasks/${task.id}/status`, { status })
       upsert(data)
-      toast.success(`"${task.title}" movida para ${STATUSES[status].label}`)
+      toast.success(tr(`"${td(task.title)}" movida para ${STATUSES[status].label}`, `"${td(task.title)}" moved to ${STATUSES[status].label}`))
     } catch (err) {
       upsert({ ...task, status: previous })
       toast.error(errorMessage(err))
@@ -229,7 +230,7 @@ export default function TasksPage() {
     try {
       await api.delete(`/tasks/${deleting.id}`)
       setTasks((list) => list.filter((t) => t.id !== deleting.id))
-      toast.success('Tarefa excluída')
+      toast.success(tr('Tarefa excluída', 'Task deleted'))
       setDeleting(null)
       setEditing(null)
     } catch (err) {
@@ -239,7 +240,7 @@ export default function TasksPage() {
 
   const openNew = () => {
     if (clients.length === 0) {
-      toast.error('Crie primeiro um cliente para poder adicionar tarefas')
+      toast.error(tr('Crie primeiro um cliente para poder adicionar tarefas', 'Create a client first to add tasks'))
       return
     }
     setEditing({})
@@ -249,52 +250,52 @@ export default function TasksPage() {
 
   return (
     <>
-      <PageHeader title="Tarefas" subtitle={`${tasks.length} tarefas · arraste os cartões para mudar o estado`}>
-        <div className="view-toggle" role="group" aria-label="Vista">
-          <button className={view === 'board' ? 'active' : ''} onClick={() => changeView('board')} title="Quadro">
+      <PageHeader title={tr('Tarefas', 'Tasks')} subtitle={tr(`${tasks.length} tarefas · arraste os cartões para mudar o estado`, `${tasks.length} tasks · drag the cards to change status`)}>
+        <div className="view-toggle" role="group" aria-label={tr('Vista', 'View')}>
+          <button className={view === 'board' ? 'active' : ''} onClick={() => changeView('board')} title={tr('Quadro', 'Board')}>
             <Icon name="board" />
           </button>
-          <button className={view === 'list' ? 'active' : ''} onClick={() => changeView('list')} title="Lista">
+          <button className={view === 'list' ? 'active' : ''} onClick={() => changeView('list')} title={tr('Lista', 'List')}>
             <Icon name="list" />
           </button>
         </div>
         <button className="btn btn-primary" onClick={openNew}>
-          <Icon name="plus" /> Nova tarefa
+          <Icon name="plus" /> {tr('Nova tarefa', 'New task')}
         </button>
       </PageHeader>
 
       <div className="toolbar">
         <div className="search">
           <Icon name="search" />
-          <input placeholder="Pesquisar tarefas…" value={filters.q} onChange={setFilter('q')} />
+          <input placeholder={tr('Pesquisar tarefas…', 'Search tasks…')} value={filters.q} onChange={setFilter('q')} />
         </div>
-        <select value={filters.clientId} onChange={setFilter('clientId')} aria-label="Filtrar por cliente">
-          <option value="">Todos os clientes</option>
+        <select value={filters.clientId} onChange={setFilter('clientId')} aria-label={tr('Filtrar por cliente', 'Filter by client')}>
+          <option value="">{tr('Todos os clientes', 'All clients')}</option>
           {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
-        <select value={filters.priority} onChange={setFilter('priority')} aria-label="Filtrar por prioridade">
-          <option value="">Todas as prioridades</option>
+        <select value={filters.priority} onChange={setFilter('priority')} aria-label={tr('Filtrar por prioridade', 'Filter by priority')}>
+          <option value="">{tr('Todas as prioridades', 'All priorities')}</option>
           {Object.entries(PRIORITIES).map(([k, p]) => <option key={k} value={k}>{p.label}</option>)}
         </select>
-        <select value={filters.owner} onChange={setFilter('owner')} aria-label="Filtrar por responsável">
-          <option value="">Todos os responsáveis</option>
-          <option value={user.id}>As minhas tarefas</option>
+        <select value={filters.owner} onChange={setFilter('owner')} aria-label={tr('Filtrar por responsável', 'Filter by assignee')}>
+          <option value="">{tr('Todos os responsáveis', 'All assignees')}</option>
+          <option value={user.id}>{tr('As minhas tarefas', 'My tasks')}</option>
           {users.filter((u) => u.id !== user.id).map((u) => <option key={u.id} value={u.id}>{u.fullName}</option>)}
         </select>
         {hasFilters && (
           <button className="btn btn-ghost" onClick={() => setFilters({ q: '', clientId: '', priority: '', owner: '' })}>
-            Limpar filtros
+            {tr('Limpar filtros', 'Clear filters')}
           </button>
         )}
       </div>
 
       {tasks.length === 0 ? (
         <EmptyState
-          title="Ainda não há tarefas"
-          text={clients.length ? 'Crie a primeira tarefa e atribua-a a um cliente.' : 'Comece por criar um cliente.'}
+          title={tr('Ainda não há tarefas', 'No tasks yet')}
+          text={clients.length ? tr('Crie a primeira tarefa e atribua-a a um cliente.', 'Create the first task and assign it to a client.') : tr('Comece por criar um cliente.', 'Start by creating a client.')}
           action={clients.length
-            ? <button className="btn btn-primary" onClick={openNew}><Icon name="plus" /> Nova tarefa</button>
-            : <Link className="btn btn-primary" to="/clients">Ir para clientes</Link>}
+            ? <button className="btn btn-primary" onClick={openNew}><Icon name="plus" /> {tr('Nova tarefa', 'New task')}</button>
+            : <Link className="btn btn-primary" to="/clients">{tr('Ir para clientes', 'Go to clients')}</Link>}
         />
       ) : view === 'board' ? (
         <div className="board">
@@ -317,31 +318,31 @@ export default function TasksPage() {
                   {column.map((t) => (
                     <TaskCard key={t.id} task={t} onOpen={setEditing} onChangeStatus={changeStatus} onDragStart={onDragStart} />
                   ))}
-                  {column.length === 0 && <p className="board-empty">Sem tarefas</p>}
+                  {column.length === 0 && <p className="board-empty">{tr('Sem tarefas', 'No tasks')}</p>}
                 </div>
               </section>
             )
           })}
         </div>
       ) : filtered.length === 0 ? (
-        <EmptyState title="Nenhuma tarefa encontrada" text="Ajuste os filtros para ver mais resultados." />
+        <EmptyState title={tr('Nenhuma tarefa encontrada', 'No tasks found')} text={tr('Ajuste os filtros para ver mais resultados.', 'Adjust the filters to see more results.')} />
       ) : (
         <div className="table-card">
           <table className="table">
             <thead>
               <tr>
-                <th>Tarefa</th>
-                <th>Cliente</th>
-                <th>Responsável</th>
-                <th>Prioridade</th>
-                <th>Prazo</th>
-                <th>Estado</th>
+                <th>{tr('Tarefa', 'Task')}</th>
+                <th>{tr('Cliente', 'Client')}</th>
+                <th>{tr('Responsável', 'Assignee')}</th>
+                <th>{tr('Prioridade', 'Priority')}</th>
+                <th>{tr('Prazo', 'Due date')}</th>
+                <th>{tr('Estado', 'Status')}</th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((t) => (
                 <tr key={t.id} className="clickable" onClick={() => setEditing(t)}>
-                  <td><strong>{t.title}</strong></td>
+                  <td><strong>{td(t.title)}</strong></td>
                   <td>{t.clientName}</td>
                   <td>
                     <div className="cell-entity">
@@ -356,7 +357,7 @@ export default function TasksPage() {
                       className={`status-select tone-${STATUSES[t.status].tone}`}
                       value={t.status}
                       onChange={(e) => changeStatus(t, e.target.value)}
-                      aria-label="Alterar estado"
+                      aria-label={tr('Alterar estado', 'Change status')}
                     >
                       {Object.entries(STATUSES).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
                     </select>
@@ -381,8 +382,8 @@ export default function TasksPage() {
       )}
       {deleting && (
         <ConfirmDialog
-          title="Excluir tarefa"
-          message={`"${deleting.title}" será excluída permanentemente.`}
+          title={tr('Excluir tarefa', 'Delete task')}
+          message={tr(`"${td(deleting.title)}" será excluída permanentemente.`, `"${td(deleting.title)}" will be permanently deleted.`)}
           onConfirm={remove}
           onClose={() => setDeleting(null)}
         />

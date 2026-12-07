@@ -4,6 +4,7 @@ import api, { errorMessage } from '../api'
 import { useAuth } from '../auth'
 import { PRIORITIES, STATUSES, dueLabel, isActive, isOverdue } from '../constants'
 import Icon from '../components/Icon'
+import { td, tr } from '../i18n'
 import { Avatar, PageHeader, PriorityBadge, Spinner } from '../components/ui'
 
 function StatCard({ icon, label, value, detail, tone = 'primary' }) {
@@ -83,31 +84,31 @@ export default function DashboardPage() {
 
   return (
     <>
-      <PageHeader title={`Olá, ${firstName}`} subtitle="Resumo da atividade da sua organização." />
+      <PageHeader title={tr(`Olá, ${firstName}`, `Hello, ${firstName}`)} subtitle={tr('Resumo da atividade da sua organização.', 'Summary of your organisation’s activity.')} />
 
       {error && <div className="alert alert-error"><Icon name="alert" />{error}</div>}
 
       <div className="stats-grid">
-        <StatCard icon="building" label="Clientes" value={clients.length} detail="registrados" />
-        <StatCard icon="clock" label="Tarefas ativas" value={stats.active.length} detail={`${stats.mine.length} atribuídas a si`} tone="info" />
-        <StatCard icon="alert" label="Em atraso" value={stats.overdue.length} detail="prazo ultrapassado" tone={stats.overdue.length ? 'danger' : 'success'} />
-        <StatCard icon="trend" label="Taxa de conclusão" value={`${stats.completionRate}%`} detail="excluindo canceladas" tone="success" />
+        <StatCard icon="building" label={tr('Clientes', 'Clients')} value={clients.length} detail={tr('registrados', 'registered')} />
+        <StatCard icon="clock" label={tr('Tarefas ativas', 'Active tasks')} value={stats.active.length} detail={tr(`${stats.mine.length} atribuídas a si`, `${stats.mine.length} assigned to you`)} tone="info" />
+        <StatCard icon="alert" label={tr('Em atraso', 'Overdue')} value={stats.overdue.length} detail={tr('prazo ultrapassado', 'past due date')} tone={stats.overdue.length ? 'danger' : 'success'} />
+        <StatCard icon="trend" label={tr('Taxa de conclusão', 'Completion rate')} value={`${stats.completionRate}%`} detail={tr('excluindo canceladas', 'excluding cancelled')} tone="success" />
       </div>
 
       <div className="dashboard-grid">
         <section className="panel">
           <div className="panel-header">
-            <h2>Próximos prazos</h2>
-            <Link to="/tasks" className="link">Ver todas</Link>
+            <h2>{tr('Próximos prazos', 'Upcoming deadlines')}</h2>
+            <Link to="/tasks" className="link">{tr('Ver todas', 'See all')}</Link>
           </div>
           {stats.upcoming.length === 0 ? (
-            <p className="muted">Sem tarefas ativas com prazo.</p>
+            <p className="muted">{tr('Sem tarefas ativas com prazo.', 'No active tasks with a due date.')}</p>
           ) : (
             <ul className="deadline-list">
               {stats.upcoming.map((t) => (
                 <li key={t.id} className={isOverdue(t) ? 'overdue' : ''}>
                   <div className="deadline-main">
-                    <strong>{t.title}</strong>
+                    <strong>{td(t.title)}</strong>
                     <small>{t.clientName} · {t.ownerName}</small>
                   </div>
                   <PriorityBadge priority={t.priority} />
@@ -119,22 +120,22 @@ export default function DashboardPage() {
         </section>
 
         <section className="panel">
-          <div className="panel-header"><h2>Tarefas por estado</h2></div>
+          <div className="panel-header"><h2>{tr('Tarefas por estado', 'Tasks by status')}</h2></div>
           <BarList rows={stats.byStatus} total={tasks.length} />
         </section>
 
         <section className="panel">
-          <div className="panel-header"><h2>Tarefas ativas por prioridade</h2></div>
+          <div className="panel-header"><h2>{tr('Tarefas ativas por prioridade', 'Active tasks by priority')}</h2></div>
           <BarList rows={stats.byPriority} total={stats.active.length} />
         </section>
 
         <section className="panel">
           <div className="panel-header">
-            <h2>Clientes com mais tarefas</h2>
-            <Link to="/clients" className="link">Ver clientes</Link>
+            <h2>{tr('Clientes com mais tarefas', 'Clients with most tasks')}</h2>
+            <Link to="/clients" className="link">{tr('Ver clientes', 'See clients')}</Link>
           </div>
           {stats.topClients.length === 0 ? (
-            <p className="muted">Ainda não há clientes.</p>
+            <p className="muted">{tr('Ainda não há clientes.', 'No clients yet.')}</p>
           ) : (
             <ul className="client-rank">
               {stats.topClients.map((c) => (

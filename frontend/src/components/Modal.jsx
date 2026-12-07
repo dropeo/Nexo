@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Icon from './Icon'
+import { tr } from '../i18n'
 
 export default function Modal({ title, onClose, children, footer, size = 'md' }) {
   useEffect(() => {
@@ -17,7 +18,7 @@ export default function Modal({ title, onClose, children, footer, size = 'md' })
       <div className={`modal modal-${size}`} role="dialog" aria-modal="true" aria-label={title}>
         <div className="modal-header">
           <h2>{title}</h2>
-          <button className="icon-btn" onClick={onClose} aria-label="Fechar">
+          <button className="icon-btn" onClick={onClose} aria-label={tr('Fechar', 'Close')}>
             <Icon name="close" />
           </button>
         </div>
@@ -28,7 +29,7 @@ export default function Modal({ title, onClose, children, footer, size = 'md' })
   )
 }
 
-export function ConfirmDialog({ title, message, confirmLabel = 'Excluir', onConfirm, onClose }) {
+export function ConfirmDialog({ title, message, confirmLabel, onConfirm, onClose }) {
   const [busy, setBusy] = useState(false)
 
   const confirm = async () => {
@@ -47,9 +48,9 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Excluir', onConf
       size="sm"
       footer={
         <>
-          <button className="btn btn-ghost" onClick={onClose} disabled={busy}>Cancelar</button>
+          <button className="btn btn-ghost" onClick={onClose} disabled={busy}>{tr('Cancelar', 'Cancel')}</button>
           <button className="btn btn-danger" onClick={confirm} disabled={busy}>
-            {busy ? 'Excluindo…' : confirmLabel}
+            {busy ? tr('Excluindo…', 'Deleting…') : confirmLabel ?? tr('Excluir', 'Delete')}
           </button>
         </>
       }

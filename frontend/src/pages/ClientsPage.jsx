@@ -4,6 +4,7 @@ import { useAuth } from '../auth'
 import { useToast } from '../components/Toast'
 import Modal, { ConfirmDialog } from '../components/Modal'
 import Icon from '../components/Icon'
+import { tr } from '../i18n'
 import { Avatar, EmptyState, Field, PageHeader, Spinner } from '../components/ui'
 
 const EMPTY = { name: '', taxId: '', email: '', phone: '', address: '', city: '', country: 'Portugal' }
@@ -26,7 +27,7 @@ function ClientForm({ client, onClose, onSaved }) {
       const { data } = client
         ? await api.put(`/clients/${client.id}`, form)
         : await api.post('/clients', form)
-      toast.success(client ? 'Cliente atualizado' : 'Cliente criado')
+      toast.success(client ? tr('Cliente atualizado', 'Client updated') : tr('Cliente criado', 'Client created'))
       onSaved(data)
     } catch (err) {
       setErrors(fieldErrors(err))
@@ -37,13 +38,13 @@ function ClientForm({ client, onClose, onSaved }) {
 
   return (
     <Modal
-      title={client ? 'Editar cliente' : 'Novo cliente'}
+      title={client ? tr('Editar cliente', 'Edit client') : tr('Novo cliente', 'New client')}
       onClose={onClose}
       footer={
         <>
-          <button className="btn btn-ghost" onClick={onClose} type="button">Cancelar</button>
+          <button className="btn btn-ghost" onClick={onClose} type="button">{tr('Cancelar', 'Cancel')}</button>
           <button className="btn btn-primary" form="client-form" disabled={busy}>
-            {busy ? 'Salvando…' : 'Salvar'}
+            {busy ? tr('Salvando…', 'Saving…') : tr('Salvar', 'Save')}
           </button>
         </>
       }
@@ -51,25 +52,25 @@ function ClientForm({ client, onClose, onSaved }) {
       <form id="client-form" className="form" onSubmit={submit}>
         {error && <div className="alert alert-error"><Icon name="alert" />{error}</div>}
         <div className="form-grid">
-          <Field label="Nome" required error={errors.name}>
+          <Field label={tr('Nome', 'Name')} required error={errors.name}>
             <input value={form.name} onChange={set('name')} required autoFocus />
           </Field>
-          <Field label="NIF" required error={errors.taxId}>
+          <Field label={tr('NIF', 'Tax ID')} required error={errors.taxId}>
             <input value={form.taxId} onChange={set('taxId')} required maxLength={20} />
           </Field>
           <Field label="Email" error={errors.email}>
             <input type="email" value={form.email} onChange={set('email')} />
           </Field>
-          <Field label="Telefone" error={errors.phone}>
+          <Field label={tr('Telefone', 'Phone')} error={errors.phone}>
             <input value={form.phone} onChange={set('phone')} maxLength={30} />
           </Field>
-          <Field label="Endereço" error={errors.address}>
+          <Field label={tr('Endereço', 'Address')} error={errors.address}>
             <input value={form.address} onChange={set('address')} />
           </Field>
-          <Field label="Cidade" error={errors.city}>
+          <Field label={tr('Cidade', 'City')} error={errors.city}>
             <input value={form.city} onChange={set('city')} />
           </Field>
-          <Field label="País" error={errors.country}>
+          <Field label={tr('País', 'Country')} error={errors.country}>
             <input value={form.country} onChange={set('country')} />
           </Field>
         </div>
@@ -118,7 +119,7 @@ export default function ClientsPage() {
     try {
       await api.delete(`/clients/${deleting.id}`)
       setClients((list) => list.filter((c) => c.id !== deleting.id))
-      toast.success('Cliente excluído')
+      toast.success(tr('Cliente excluído', 'Client deleted'))
       setDeleting(null)
     } catch (err) {
       toast.error(errorMessage(err))
@@ -127,16 +128,16 @@ export default function ClientsPage() {
 
   return (
     <>
-      <PageHeader title="Clientes" subtitle={`${clients.length} clientes registrados`}>
+      <PageHeader title={tr('Clientes', 'Clients')} subtitle={tr(`${clients.length} clientes registrados`, `${clients.length} clients registered`)}>
         <button className="btn btn-primary" onClick={() => setEditing({})}>
-          <Icon name="plus" /> Novo cliente
+          <Icon name="plus" /> {tr('Novo cliente', 'New client')}
         </button>
       </PageHeader>
 
       <div className="toolbar">
         <div className="search">
           <Icon name="search" />
-          <input placeholder="Pesquisar por nome, NIF, email ou cidade…" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input placeholder={tr('Pesquisar por nome, NIF, email ou cidade…', 'Search by name, tax ID, email or city…')} value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
       </div>
 
@@ -144,20 +145,20 @@ export default function ClientsPage() {
         <Spinner />
       ) : filtered.length === 0 ? (
         <EmptyState
-          title={query ? 'Nenhum cliente encontrado' : 'Ainda não há clientes'}
-          text={query ? 'Experimente outro termo de pesquisa.' : 'Crie o primeiro cliente para começar a atribuir tarefas.'}
-          action={!query && <button className="btn btn-primary" onClick={() => setEditing({})}><Icon name="plus" /> Novo cliente</button>}
+          title={query ? tr('Nenhum cliente encontrado', 'No clients found') : tr('Ainda não há clientes', 'No clients yet')}
+          text={query ? tr('Experimente outro termo de pesquisa.', 'Try another search term.') : tr('Crie o primeiro cliente para começar a atribuir tarefas.', 'Create your first client to start assigning tasks.')}
+          action={!query && <button className="btn btn-primary" onClick={() => setEditing({})}><Icon name="plus" /> {tr('Novo cliente', 'New client')}</button>}
         />
       ) : (
         <div className="table-card">
           <table className="table">
             <thead>
               <tr>
-                <th>Cliente</th>
-                <th>Contato</th>
-                <th>Localização</th>
-                <th className="num">Tarefas</th>
-                <th aria-label="Ações" />
+                <th>{tr('Cliente', 'Client')}</th>
+                <th>{tr('Contato', 'Contact')}</th>
+                <th>{tr('Localização', 'Location')}</th>
+                <th className="num">{tr('Tarefas', 'Tasks')}</th>
+                <th aria-label={tr('Ações', 'Actions')} />
               </tr>
             </thead>
             <tbody>
@@ -168,7 +169,7 @@ export default function ClientsPage() {
                       <Avatar name={c.name} size="sm" />
                       <div>
                         <strong>{c.name}</strong>
-                        <small>NIF {c.taxId}</small>
+                        <small>{tr('NIF', 'Tax ID')} {c.taxId}</small>
                       </div>
                     </div>
                   </td>
@@ -182,11 +183,11 @@ export default function ClientsPage() {
                   <td>{[c.city, c.country].filter(Boolean).join(', ') || <span className="muted">—</span>}</td>
                   <td className="num"><span className="count-pill">{c.taskCount}</span></td>
                   <td className="row-actions">
-                    <button className="icon-btn" onClick={() => setEditing(c)} title="Editar" aria-label={`Editar ${c.name}`}>
+                    <button className="icon-btn" onClick={() => setEditing(c)} title={tr('Editar', 'Edit')} aria-label={tr(`Editar ${c.name}`, `Edit ${c.name}`)}>
                       <Icon name="edit" />
                     </button>
                     {canDeleteClients && (
-                      <button className="icon-btn danger" onClick={() => setDeleting(c)} title="Excluir" aria-label={`Excluir ${c.name}`}>
+                      <button className="icon-btn danger" onClick={() => setDeleting(c)} title={tr('Excluir', 'Delete')} aria-label={tr(`Excluir ${c.name}`, `Delete ${c.name}`)}>
                         <Icon name="trash" />
                       </button>
                     )}
@@ -201,11 +202,11 @@ export default function ClientsPage() {
       {editing && <ClientForm client={editing.id ? editing : null} onClose={() => setEditing(null)} onSaved={onSaved} />}
       {deleting && (
         <ConfirmDialog
-          title="Excluir cliente"
+          title={tr('Excluir cliente', 'Delete client')}
           message={
             deleting.taskCount > 0
-              ? `"${deleting.name}" e as suas ${deleting.taskCount} tarefas serão eliminados permanentemente.`
-              : `"${deleting.name}" será excluído permanentemente.`
+              ? tr(`"${deleting.name}" e as suas ${deleting.taskCount} tarefas serão eliminados permanentemente.`, `"${deleting.name}" and its ${deleting.taskCount} tasks will be permanently deleted.`)
+              : tr(`"${deleting.name}" será excluído permanentemente.`, `"${deleting.name}" will be permanently deleted.`)
           }
           onConfirm={remove}
           onClose={() => setDeleting(null)}

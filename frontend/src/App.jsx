@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth'
 import { ToastProvider } from './components/Toast'
@@ -8,6 +9,7 @@ import DashboardPage from './pages/DashboardPage'
 import ClientsPage from './pages/ClientsPage'
 import TasksPage from './pages/TasksPage'
 import UsersPage from './pages/UsersPage'
+import { tr, useLang } from './i18n'
 
 function AppRoutes() {
   const { user, ready, isAdmin } = useAuth()
@@ -37,6 +39,8 @@ function AppRoutes() {
 }
 
 export default function App() {
+  const lang = useLang()
+  useEffect(() => { document.title = tr('Nexo · Clientes e tarefas', 'Nexo · Clients and tasks') }, [lang])
   return (
     <BrowserRouter>
       <ToastProvider>
