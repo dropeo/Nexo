@@ -4,7 +4,8 @@ import { td, tr } from './i18n'
 
 export const TOKEN_KEY = 'nexo_token'
 
-const api = axios.create({ baseURL: '/api' })
+// Timeout de 15 s: se o servidor não responder, o ecrã mostra o erro em vez de ficar a carregar para sempre
+const api = axios.create({ baseURL: '/api', timeout: 15000 })
 
 // Static demo build (VITE_DEMO=true): the API runs in the browser, see demo.js.
 if (import.meta.env.VITE_DEMO === 'true') api.defaults.adapter = demoAdapter
@@ -34,6 +35,7 @@ api.interceptors.response.use(
 
 export function errorMessage(error, fallback = tr('Ocorreu um erro inesperado', 'Something went wrong')) {
   if (error?.response?.data?.message) return td(error.response.data.message)
+  if (error?.code === 'ECONNABORTED') return tr('O servidor demorou demasiado a responder. Tente novamente.', 'The server took too long to respond. Try again.')
   if (error?.response?.status === 429) return tr('Demasiados pedidos. Aguarde um pouco e tente novamente.', 'Too many requests. Wait a moment and try again.')
   if (error?.request && !error.response) return tr('Não foi possível contactar o servidor', 'Could not reach the server')
   return fallback
