@@ -1,5 +1,6 @@
 package com.nexo.security;
 
+import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.security.Keys;
@@ -23,11 +24,14 @@ public class JwtProvider {
 
     private final SecretKey key;
     private final long expirationMs;
+    // O parser é imutável e thread-safe: criado uma vez em vez de em cada pedido autenticado
+    private final JwtParser parser;
 
     public JwtProvider(@Value("${jwt.secret:}") String secret,
                        @Value("${jwt.expiration:28800000}") long expirationMs) {
         this.key = buildKey(secret);
         this.expirationMs = expirationMs;
+        this.parser = Jwts.parser().verifyWith(key).requireIssuer(ISSUER).build();
     }
 
     private static SecretKey buildKey(String secret) {
@@ -55,12 +59,10 @@ public class JwtProvider {
                 .compact();
     }
 
+    /** Devolve o id do utilizador se a assinatura, o emissor e a validade estiverem corretos. */
     public Optional<Long> parseUserId(String token) {
         try {
-            String subject = Jwts.parser()
-                    .verifyWith(key)
-                    .requireIssuer(ISSUER)
-                    .build()
+            String subject = parser
                     .parseSignedClaims(token)
                     .getPayload()
                     .getSubject();
