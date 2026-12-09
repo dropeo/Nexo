@@ -1,15 +1,17 @@
-import { useEffect } from 'react'
+import { lazy, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth'
 import { ToastProvider } from './components/Toast'
 import Layout from './components/Layout'
 import { Spinner } from './components/ui'
 import LoginPage from './pages/LoginPage'
-import DashboardPage from './pages/DashboardPage'
-import ClientsPage from './pages/ClientsPage'
-import TasksPage from './pages/TasksPage'
-import UsersPage from './pages/UsersPage'
 import { tr, useLang } from './i18n'
+
+// Páginas internas carregadas sob demanda: o login abre sem baixá-las
+const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const ClientsPage = lazy(() => import('./pages/ClientsPage'))
+const TasksPage = lazy(() => import('./pages/TasksPage'))
+const UsersPage = lazy(() => import('./pages/UsersPage'))
 
 function AppRoutes() {
   const { user, ready, isAdmin } = useAuth()
