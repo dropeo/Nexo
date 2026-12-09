@@ -9,7 +9,12 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "tasks")
+// Índices nas chaves estrangeiras: contagens por cliente, apagar tarefas de um cliente
+// e verificar se um utilizador tem tarefas deixam de percorrer a tabela inteira
+@Table(name = "tasks", indexes = {
+        @Index(name = "idx_tasks_client", columnList = "client_id"),
+        @Index(name = "idx_tasks_owner", columnList = "owner_id")
+})
 @Getter
 @Setter
 @NoArgsConstructor
