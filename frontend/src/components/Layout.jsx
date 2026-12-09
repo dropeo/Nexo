@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { ROLES } from '../constants'
 import Icon from './Icon'
-import { Avatar } from './ui'
+import { Avatar, Spinner } from './ui'
 import LangSwitch from './LangSwitch'
 import { tr } from '../i18n'
 
@@ -67,7 +67,9 @@ export default function Layout() {
           <Avatar name={user.fullName} size="sm" />
         </header>
         <main className="content">
-          <Outlet />
+          <Suspense fallback={<Spinner />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>
