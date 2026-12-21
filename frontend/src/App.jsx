@@ -8,13 +8,21 @@ import LoginPage from './pages/LoginPage'
 import { tr, useLang } from './i18n'
 
 // Páginas internas carregadas sob demanda: o login abre sem baixá-las
-const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const loadDashboard = () => import('./pages/DashboardPage')
+const DashboardPage = lazy(loadDashboard)
 const ClientsPage = lazy(() => import('./pages/ClientsPage'))
 const TasksPage = lazy(() => import('./pages/TasksPage'))
 const UsersPage = lazy(() => import('./pages/UsersPage'))
 
 function AppRoutes() {
   const { user, ready, isAdmin } = useAuth()
+
+  // Com o login já desenhado, adianta o download do dashboard para ele abrir logo a seguir
+  useEffect(() => {
+    if (!ready || user) return
+    const id = setTimeout(() => { loadDashboard().catch(() => {}) }, 1500)
+    return () => clearTimeout(id)
+  }, [ready, user])
 
   if (!ready) return <div className="fullscreen-center"><Spinner /></div>
 
