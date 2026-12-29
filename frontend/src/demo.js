@@ -5,7 +5,12 @@ import { read, write } from './storage.js'
 
 const KEY = 'nexo_demo_db'
 const PASSWORD = 'password123'
-const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10)
+// The user's own calendar, as in todayISO(). The ISO date is in UTC: around midnight every task was a day off.
+const day = (n) => {
+  const d = new Date()
+  d.setDate(d.getDate() + n)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
 const now = () => new Date().toISOString()
 
 function seed() {
