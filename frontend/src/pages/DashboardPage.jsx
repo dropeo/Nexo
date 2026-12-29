@@ -4,7 +4,7 @@ import api, { errorMessage } from '../api'
 import { useAuth } from '../auth'
 import { PRIORITIES, STATUSES, dueLabel, isActive, isOverdue } from '../constants'
 import Icon from '../components/Icon'
-import { td, tr } from '../i18n'
+import { td, tr, useLang } from '../i18n'
 import { Avatar, PageHeader, PriorityBadge, Spinner } from '../components/ui'
 
 function StatCard({ icon, label, value, detail, tone = 'primary' }) {
@@ -40,6 +40,7 @@ function BarList({ rows, total }) {
 
 export default function DashboardPage() {
   const { user } = useAuth()
+  const lang = useLang()
   const [clients, setClients] = useState([])
   const [tasks, setTasks] = useState([])
   const [loading, setLoading] = useState(true)
@@ -76,7 +77,7 @@ export default function DashboardPage() {
       active, overdue, byStatus, byPriority, upcoming, mine, topClients,
       completionRate: relevant ? Math.round((completed / relevant) * 100) : 0,
     }
-  }, [tasks, clients, user.id])
+  }, [tasks, clients, user.id, lang]) // eslint-disable-line react-hooks/exhaustive-deps -- os nomes dos estados mudam com o idioma
 
   if (loading) return <Spinner />
 
