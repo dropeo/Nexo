@@ -137,7 +137,7 @@ export default function ClientsPage() {
       <div className="toolbar">
         <div className="search">
           <Icon name="search" />
-          <input placeholder={tr('Pesquisar por nome, NIF, email ou cidade…', 'Search by name, tax ID, email or city…')} value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" aria-label={tr('Pesquisar clientes', 'Search clients')} placeholder={tr('Pesquisar por nome, NIF, email ou cidade…', 'Search by name, tax ID, email or city…')} value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
       </div>
 

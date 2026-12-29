@@ -255,10 +255,10 @@ export default function TasksPage() {
     <>
       <PageHeader title={tr('Tarefas', 'Tasks')} subtitle={tr(`${tasks.length} tarefas · arraste os cartões para mudar o estado`, `${tasks.length} tasks · drag the cards to change status`)}>
         <div className="view-toggle" role="group" aria-label={tr('Vista', 'View')}>
-          <button className={view === 'board' ? 'active' : ''} onClick={() => changeView('board')} title={tr('Quadro', 'Board')}>
+          <button className={view === 'board' ? 'active' : ''} aria-pressed={view === 'board'} aria-label={tr('Quadro', 'Board')} onClick={() => changeView('board')} title={tr('Quadro', 'Board')}>
             <Icon name="board" />
           </button>
-          <button className={view === 'list' ? 'active' : ''} onClick={() => changeView('list')} title={tr('Lista', 'List')}>
+          <button className={view === 'list' ? 'active' : ''} aria-pressed={view === 'list'} aria-label={tr('Lista', 'List')} onClick={() => changeView('list')} title={tr('Lista', 'List')}>
             <Icon name="list" />
           </button>
         </div>
@@ -270,7 +270,7 @@ export default function TasksPage() {
       <div className="toolbar">
         <div className="search">
           <Icon name="search" />
-          <input placeholder={tr('Pesquisar tarefas…', 'Search tasks…')} value={filters.q} onChange={setFilter('q')} />
+          <input type="search" aria-label={tr('Pesquisar tarefas', 'Search tasks')} placeholder={tr('Pesquisar tarefas…', 'Search tasks…')} value={filters.q} onChange={setFilter('q')} />
         </div>
         <select value={filters.clientId} onChange={setFilter('clientId')} aria-label={tr('Filtrar por cliente', 'Filter by client')}>
           <option value="">{tr('Todos os clientes', 'All clients')}</option>
