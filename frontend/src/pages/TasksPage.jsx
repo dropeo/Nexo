@@ -6,7 +6,7 @@ import { PRIORITIES, STATUSES, dueLabel, formatDate, isActive, isOverdue } from 
 import { useToast } from '../components/Toast'
 import Modal, { ConfirmDialog } from '../components/Modal'
 import Icon from '../components/Icon'
-import { td, tr } from '../i18n'
+import { td, tr, useLang } from '../i18n'
 import { read, write } from '../storage'
 import { Avatar, EmptyState, Field, PageHeader, PriorityBadge, Spinner } from '../components/ui'
 
@@ -156,6 +156,7 @@ function TaskCard({ task, onOpen, onChangeStatus, onDragStart }) {
 
 export default function TasksPage() {
   const { user } = useAuth()
+  const lang = useLang()
   const toast = useToast()
   const [tasks, setTasks] = useState([])
   const [clients, setClients] = useState([])
@@ -186,14 +187,15 @@ export default function TasksPage() {
   const setFilter = (key) => (e) => setFilters({ ...filters, [key]: e.target.value })
   const hasFilters = Object.values(filters).some(Boolean)
 
+  // Pesquisa o texto que está no ecrã: em inglês, os títulos da demonstração aparecem traduzidos
   const filtered = useMemo(() => {
     const q = filters.q.trim().toLowerCase()
     return tasks.filter((t) =>
-      (!q || t.title.toLowerCase().includes(q) || t.description?.toLowerCase().includes(q) || t.clientName.toLowerCase().includes(q)) &&
+      (!q || [td(t.title), td(t.description), t.clientName].some((v) => v?.toLowerCase().includes(q))) &&
       (!filters.clientId || t.clientId === Number(filters.clientId)) &&
       (!filters.priority || t.priority === filters.priority) &&
       (!filters.owner || t.ownerId === Number(filters.owner)))
-  }, [tasks, filters])
+  }, [tasks, filters, lang]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const upsert = (saved) => {
     setTasks((list) => list.some((t) => t.id === saved.id)
