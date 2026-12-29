@@ -87,7 +87,7 @@ export default function DashboardPage() {
     <>
       <PageHeader title={tr(`Olá, ${firstName}`, `Hello, ${firstName}`)} subtitle={tr('Resumo da atividade da sua organização.', 'Summary of your organisation’s activity.')} />
 
-      {error && <div className="alert alert-error"><Icon name="alert" />{error}</div>}
+      {error && <div className="alert alert-error" role="alert"><Icon name="alert" />{error}</div>}
 
       <div className="stats-grid">
         <StatCard icon="building" label={tr('Clientes', 'Clients')} value={clients.length} detail={tr('registrados', 'registered')} />

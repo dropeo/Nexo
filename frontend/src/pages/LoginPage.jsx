@@ -119,7 +119,7 @@ export default function LoginPage() {
               />
             </Field>
 
-            {error && <div className="alert alert-error"><Icon name="alert" />{error}</div>}
+            {error && <div className="alert alert-error" role="alert"><Icon name="alert" />{error}</div>}
 
             <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
               {busy ? tr('Aguarde…', 'Please wait…') : mode === 'login' ? tr('Entrar', 'Sign in') : tr('Criar conta', 'Create account')}

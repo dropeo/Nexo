@@ -71,7 +71,7 @@ function TaskForm({ task, clients, users, currentUserId, onClose, onSaved, onDel
       }
     >
       <form id="task-form" className="form" onSubmit={submit}>
-        {error && <div className="alert alert-error"><Icon name="alert" />{error}</div>}
+        {error && <div className="alert alert-error" role="alert"><Icon name="alert" />{error}</div>}
         <Field label={tr('Título', 'Title')} required error={errors.title}>
           <input value={form.title} onChange={set('title')} required maxLength={200} autoFocus />
         </Field>

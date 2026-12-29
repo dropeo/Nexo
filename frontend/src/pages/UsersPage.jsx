@@ -56,7 +56,7 @@ function UserForm({ user, isSelf, onClose, onSaved }) {
       }
     >
       <form id="user-form" className="form" onSubmit={submit}>
-        {error && <div className="alert alert-error"><Icon name="alert" />{error}</div>}
+        {error && <div className="alert alert-error" role="alert"><Icon name="alert" />{error}</div>}
         <div className="form-grid">
           <Field label={tr('Nome completo', 'Full name')} required error={errors.fullName}>
             <input value={form.fullName} onChange={set('fullName')} required autoFocus />
