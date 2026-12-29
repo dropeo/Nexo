@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { demoAdapter } from './demo.js'
 import { td, tr } from './i18n'
+import { read } from './storage'
 
 export const TOKEN_KEY = 'nexo_token'
 
@@ -17,7 +18,7 @@ export function setUnauthorizedHandler(handler) {
 }
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem(TOKEN_KEY)
+  const token = read('localStorage', TOKEN_KEY)
   if (token) config.headers.Authorization = `Bearer ${token}`
   return config
 })

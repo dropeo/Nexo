@@ -1,18 +1,19 @@
 import { useSyncExternalStore } from 'react'
+import { read, write } from './storage'
 
 // PT/EN sem biblioteca: tr('pt', 'en') junto do texto. A App subscreve useLang(), por isso trocar redesenha tudo.
 // Cada visita abre em inglês; a escolha de PT só dura enquanto o separador estiver aberto.
 const KEY = 'nexo.lang'
 const listeners = new Set()
 
-let lang = sessionStorage.getItem(KEY) === 'pt' ? 'pt' : 'en'
+let lang = read('sessionStorage', KEY) === 'pt' ? 'pt' : 'en'
 document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en'
 
 export const getLang = () => lang
 
 export function setLang(next) {
   lang = next
-  sessionStorage.setItem(KEY, next)
+  write('sessionStorage', KEY, next)
   document.documentElement.lang = next === 'pt' ? 'pt-BR' : 'en'
   listeners.forEach((l) => l())
 }

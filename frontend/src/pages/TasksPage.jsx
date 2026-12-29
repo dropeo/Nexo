@@ -7,6 +7,7 @@ import { useToast } from '../components/Toast'
 import Modal, { ConfirmDialog } from '../components/Modal'
 import Icon from '../components/Icon'
 import { td, tr } from '../i18n'
+import { read, write } from '../storage'
 import { Avatar, EmptyState, Field, PageHeader, PriorityBadge, Spinner } from '../components/ui'
 
 function TaskForm({ task, clients, users, currentUserId, onClose, onSaved, onDelete }) {
@@ -160,7 +161,7 @@ export default function TasksPage() {
   const [clients, setClients] = useState([])
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
-  const [view, setView] = useState(() => localStorage.getItem('nexo_task_view') || 'board')
+  const [view, setView] = useState(() => read('localStorage', 'nexo_task_view') || 'board')
   const [filters, setFilters] = useState({ q: '', clientId: '', priority: '', owner: '' })
   const [editing, setEditing] = useState(null)
   const [deleting, setDeleting] = useState(null)
@@ -179,7 +180,7 @@ export default function TasksPage() {
 
   const changeView = (v) => {
     setView(v)
-    localStorage.setItem('nexo_task_view', v)
+    write('localStorage', 'nexo_task_view', v)
   }
 
   const setFilter = (key) => (e) => setFilters({ ...filters, [key]: e.target.value })

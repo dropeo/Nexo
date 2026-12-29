@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import api, { TOKEN_KEY, setUnauthorizedHandler } from './api'
+import { read, write } from './storage'
 
 const AuthContext = createContext(null)
 
@@ -8,13 +9,13 @@ export function AuthProvider({ children }) {
   const [ready, setReady] = useState(false)
 
   const logout = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY)
+    write('localStorage', TOKEN_KEY, null)
     setUser(null)
   }, [])
 
   useEffect(() => {
     setUnauthorizedHandler(logout)
-    if (!localStorage.getItem(TOKEN_KEY)) {
+    if (!read('localStorage', TOKEN_KEY)) {
       setReady(true)
       return
     }
@@ -25,7 +26,7 @@ export function AuthProvider({ children }) {
   }, [logout])
 
   const startSession = ({ token, user }) => {
-    localStorage.setItem(TOKEN_KEY, token)
+    write('localStorage', TOKEN_KEY, token)
     setUser(user)
   }
 
