@@ -300,6 +300,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   transition: box-shadow .15s, transform .15s, border-color .15s;
 }
 .task-card:active { cursor: grabbing; }
+.modal:focus { outline: none; }
 .task-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .task-card.overdue { border-left: 3px solid var(--danger); }
 .task-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
