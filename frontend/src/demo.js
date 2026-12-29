@@ -1,6 +1,8 @@
 // Demo mode (VITE_DEMO=true): an in-browser stand-in for the Spring Boot API, so the app
 // runs on static hosting. Mirrors the backend's rules (roles, validation, ownership) and keeps
 // data in localStorage. The real API lives in /backend.
+import { read, write } from './storage.js'
+
 const KEY = 'nexo_demo_db'
 const PASSWORD = 'password123'
 const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10)
@@ -35,8 +37,8 @@ function seed() {
   return { users, clients, tasks, seq: 100 }
 }
 
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || seed() } catch { return seed() } }
-const save = (db) => localStorage.setItem(KEY, JSON.stringify(db))
+const load = () => { try { return JSON.parse(read('localStorage', KEY)) || seed() } catch { return seed() } }
+const save = (db) => write('localStorage', KEY, JSON.stringify(db))
 
 class HttpError { constructor(status, message, fields) { this.status = status; this.data = { message, fields } } }
 const fail = (status, message, fields) => { throw new HttpError(status, message, fields) }
