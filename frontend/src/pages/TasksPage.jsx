@@ -123,7 +123,7 @@ function TaskCard({ task, onOpen, onChangeStatus, onDragStart }) {
       onDragStart={(e) => onDragStart(e, task)}
       onClick={() => onOpen(task)}
       tabIndex={0}
-      onKeyDown={(e) => e.key === 'Enter' && onOpen(task)}
+      onKeyDown={(e) => e.key === 'Enter' && e.target === e.currentTarget && onOpen(task)}
     >
       <div className="task-card-top">
         <PriorityBadge priority={task.priority} />
