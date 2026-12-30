@@ -82,6 +82,26 @@ class AuthServiceTest {
     }
 
     @Test
+    void attemptsThatArriveWhileOthersAreBeingCheckedAlsoCount() {
+        int[] checked = {0};
+        AuthService[] slow = new AuthService[1];
+        PasswordEncoder slowEncoder = mock(PasswordEncoder.class);
+        // Cada verificação faz entrar outra tentativa antes de terminar, como num ataque em paralelo
+        when(slowEncoder.matches(any(), any())).thenAnswer(inv -> {
+            if (++checked[0] < 20) {
+                assertThatThrownBy(() -> slow[0].login(new AuthRequest("ana@example.com", "wrong"), IP));
+            }
+            return false;
+        });
+        slow[0] = new AuthService(users, jwt, slowEncoder, new LoginAttemptService());
+        when(users.findByEmail("ana@example.com")).thenReturn(Optional.of(ana));
+
+        assertThatThrownBy(() -> slow[0].login(new AuthRequest("ana@example.com", "wrong"), IP))
+                .hasMessage("Email ou senha incorretos");
+        assertThat(checked[0]).isEqualTo(5);
+    }
+
+    @Test
     void inactiveUserCannotLogIn() {
         ana.setActive(false);
         when(users.findByEmail("ana@example.com")).thenReturn(Optional.of(ana));

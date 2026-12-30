@@ -38,15 +38,23 @@ public class LoginAttemptService {
         Attempts a = attempts.get(key);
         Instant now = clock.instant();
         if (a != null && a.lockedUntil() != null && now.isBefore(a.lockedUntil())) {
-            long minutes = Math.max(1, (Duration.between(now, a.lockedUntil()).toSeconds() + 59) / 60);
-            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS,
-                    "Demasiadas tentativas falhadas. Tente novamente dentro de " + minutes + " min.");
+            throw locked(now, a.lockedUntil());
         }
     }
 
+    private static ApiException locked(Instant now, Instant until) {
+        long minutes = Math.max(1, (Duration.between(now, until).toSeconds() + 59) / 60);
+        return new ApiException(HttpStatus.TOO_MANY_REQUESTS,
+                "Demasiadas tentativas falhadas. Tente novamente dentro de " + minutes + " min.");
+    }
+
+    /** Conta uma tentativa. Se a chave já estiver bloqueada recusa-a, para o bloqueio não ser recomeçado. */
     public void recordFailure(String key) {
         Instant now = clock.instant();
         attempts.compute(key, (k, a) -> {
+            if (a != null && a.lockedUntil() != null && now.isBefore(a.lockedUntil())) {
+                throw locked(now, a.lockedUntil());
+            }
             int failures = (a == null || isExpired(a, now)) ? 1 : a.failures() + 1;
             return failures >= MAX_FAILURES
                     ? new Attempts(0, now.plus(LOCK_DURATION), now)

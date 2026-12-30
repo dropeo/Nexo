@@ -37,7 +37,8 @@ public class AuthService {
     public AuthResponse login(AuthRequest request, String clientIp) {
         String email = normalizeEmail(request.email());
         String attemptKey = clientIp + "|" + email;
-        loginAttempts.checkAllowed(attemptKey);
+        // Conta a tentativa antes de verificar a senha: contada depois, muitos pedidos em paralelo passavam todos o limite
+        loginAttempts.recordFailure(attemptKey);
 
         Optional<User> user = userRepository.findByEmail(email);
         // Compara sempre com um hash, mesmo sem utilizador, para não revelar pelo tempo de resposta quais emails existem
@@ -45,14 +46,13 @@ public class AuthService {
                 && user.isPresent();
 
         if (!valid) {
-            loginAttempts.recordFailure(attemptKey);
             throw ApiException.unauthorized("Email ou senha incorretos");
         }
+        loginAttempts.recordSuccess(attemptKey);
         if (!Boolean.TRUE.equals(user.get().getActive())) {
             throw ApiException.unauthorized("Esta conta está desativada");
         }
 
-        loginAttempts.recordSuccess(attemptKey);
         return AuthResponse.of(jwtProvider.generateToken(user.get().getId()), user.get());
     }
 
