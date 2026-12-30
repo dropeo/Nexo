@@ -136,6 +136,15 @@ class AuthServiceTest {
     }
 
     @Test
+    void registerRefusesAPasswordLongerThanBcryptAccepts() {
+        // 40 caracteres, mas 80 bytes
+        assertThatThrownBy(() -> service.register(new RegisterRequest("Ana", "nova@example.com", "ã".repeat(40)), "10.0.0.1"))
+                .extracting(e -> ((ApiException) e).getStatus())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+        verify(users, never()).save(any(User.class));
+    }
+
+    @Test
     void registerBlocksAnIpAfterFiveSignUps() {
         when(users.existsByEmail(anyString())).thenReturn(false);
         when(users.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));

@@ -40,6 +40,7 @@ public class UserService {
         if (request.password() == null || request.password().isBlank()) {
             throw ApiException.badRequest("Senha é obrigatória");
         }
+        AuthService.checkPasswordLength(request.password());
         User user = new User();
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(request.password()));
@@ -69,6 +70,7 @@ public class UserService {
             user.setActive(request.active());
         }
         if (request.password() != null && !request.password().isBlank()) {
+            AuthService.checkPasswordLength(request.password());
             user.setPassword(passwordEncoder.encode(request.password()));
         }
         return UserResponse.from(userRepository.save(user));

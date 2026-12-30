@@ -13,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
 @Service
@@ -57,6 +58,7 @@ public class AuthService {
     }
 
     public AuthResponse register(RegisterRequest request, String clientIp) {
+        checkPasswordLength(request.password());
         // Cada cadastro conta como tentativa: 5 por IP e o IP fica 15 min bloqueado (trava robôs)
         String attemptKey = "register|" + clientIp;
         loginAttempts.checkAllowed(attemptKey);
@@ -83,6 +85,13 @@ public class AuthService {
         return userRepository.findByEmail(email)
                 .map(UserResponse::from)
                 .orElseThrow(() -> ApiException.unauthorized("Sessão inválida"));
+    }
+
+    /** O bcrypt só usa 72 bytes e o Spring recusa cifrar mais. Uma letra com acento ocupa dois. */
+    static void checkPasswordLength(String password) {
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw ApiException.badRequest("Senha demasiado longa");
+        }
     }
 
     static String normalizeEmail(String email) {

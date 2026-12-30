@@ -60,6 +60,7 @@ const DATA = {
   'Cliente é obrigatório': 'Client is required',
   'Perfil é obrigatório': 'Role is required',
   'A senha deve ter entre 8 e 72 caracteres': 'Password must be 8 to 72 characters',
+  'Senha demasiado longa': 'Password is too long',
   'Este email já está registrado': 'This email is already registered',
   'Sessão expirada': 'Session expired',
   'Não tem permissão para esta ação': 'You are not allowed to do this',
