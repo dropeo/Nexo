@@ -30,6 +30,7 @@ export default function Layout() {
 
   return (
     <div className="app-shell">
+      <a className="skip" href="#content" onClick={(e) => { e.preventDefault(); document.getElementById('content')?.focus() }}>{tr('Saltar para o conteúdo', 'Skip to the content')}</a>
       <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
         <div className="brand">
           <span className="brand-mark">N</span>
@@ -73,7 +74,7 @@ export default function Layout() {
           <LangSwitch />
           <Avatar name={user.fullName} size="sm" />
         </header>
-        <main className="content">
+        <main className="content" id="content" tabIndex={-1}>
           <Suspense fallback={<Spinner />}>
             <Outlet />
           </Suspense>
