@@ -514,3 +514,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ---------- Dashboard: the whole of the tasks in one bar ---------- */
 .stack-bar { display: flex; gap: 3px; height: 14px; margin-bottom: 22px; border-radius: 999px; overflow: hidden; }
 .stack-bar span { flex-basis: 0; }
+
+/* ---------- Loading in the shape of what comes ---------- */
+.skeleton { border-radius: var(--radius-lg); background: linear-gradient(90deg, #ece8df, #f8f6f2, #ece8df); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+.skeleton-title { width: 220px; height: 34px; margin-bottom: 34px; }
+.skeleton-stat { height: 108px; }
+.skeleton-panel { height: 320px; }
+@keyframes shimmer { to { background-position: -200% 0; } }

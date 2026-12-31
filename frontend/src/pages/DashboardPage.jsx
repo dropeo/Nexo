@@ -5,7 +5,7 @@ import { useAuth } from '../auth'
 import { PRIORITIES, STATUSES, dueLabel, isActive, isOverdue } from '../constants'
 import Icon from '../components/Icon'
 import { td, tr, useLang } from '../i18n'
-import { Avatar, PageHeader, PriorityBadge, Spinner } from '../components/ui'
+import { Avatar, PageHeader, PriorityBadge } from '../components/ui'
 
 function StatCard({ icon, label, value, detail, tone = 'primary' }) {
   return (
@@ -79,7 +79,15 @@ export default function DashboardPage() {
     }
   }, [tasks, clients, user.id, lang]) // eslint-disable-line react-hooks/exhaustive-deps -- os nomes dos estados mudam com o idioma
 
-  if (loading) return <Spinner />
+  if (loading) {
+    return (
+      <div role="status" aria-label={tr('Carregando', 'Loading')}>
+        <div className="skeleton skeleton-title" />
+        <div className="stats-grid">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton skeleton-stat" />)}</div>
+        <div className="dashboard-grid">{[0, 1].map((i) => <div key={i} className="skeleton skeleton-panel" />)}</div>
+      </div>
+    )
+  }
 
   const firstName = user.fullName.split(' ')[0]
 
