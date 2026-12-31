@@ -14,6 +14,13 @@ export default function Layout() {
 
   useEffect(() => setMenuOpen(false), [location.pathname])
 
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e) => e.key === 'Escape' && setMenuOpen(false)
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [menuOpen])
+
   const links = [
     { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
     { to: '/clients', label: tr('Clientes', 'Clients'), icon: 'building' },
@@ -59,7 +66,7 @@ export default function Layout() {
 
       <div className="main">
         <header className="mobile-bar">
-          <button className="icon-btn" onClick={() => setMenuOpen(true)} aria-label={tr('Abrir menu', 'Open menu')}>
+          <button className="icon-btn" onClick={() => setMenuOpen(true)} aria-label={tr('Abrir menu', 'Open menu')} aria-expanded={menuOpen}>
             <Icon name="menu" />
           </button>
           <strong>Nexo</strong>
