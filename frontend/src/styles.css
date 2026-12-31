@@ -523,3 +523,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .skeleton-stat { height: 108px; }
 .skeleton-panel { height: 320px; }
 @keyframes shimmer { to { background-position: -200% 0; } }
+
+/* ---------- Password field with a show / hide button ---------- */
+.password-box { position: relative; display: block; }
+.password-box input { padding-right: 84px; }
+.password-box .link { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding: 6px 8px; border: 0; border-radius: 6px; background: none; cursor: pointer; }
+.password-box .link:focus-visible { outline: 2px solid var(--gold); }

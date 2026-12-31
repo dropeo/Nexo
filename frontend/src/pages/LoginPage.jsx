@@ -20,6 +20,7 @@ export default function LoginPage() {
   const [form, setForm] = useState({ fullName: '', email: '', password: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [visible, setVisible] = useState(false)
   const panels = useRef(null)
   useEffect(() => tilt(panels.current, 9), [])
 
@@ -105,11 +106,13 @@ export default function LoginPage() {
               </Field>
             )}
             <Field label="Email" required>
-              <input type="email" value={form.email} onChange={set('email')} required autoComplete="email" />
+              <input type="email" name="email" value={form.email} onChange={set('email')} required autoComplete="email" />
             </Field>
             <Field label={tr('Senha', 'Password')} required hint={mode === 'register' ? tr('Mínimo de 8 caracteres', 'At least 8 characters') : undefined}>
+              <span className="password-box">
               <input
-                type="password"
+                type={visible ? 'text' : 'password'}
+                name="password"
                 value={form.password}
                 onChange={set('password')}
                 required
@@ -117,6 +120,8 @@ export default function LoginPage() {
                 maxLength={72}
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               />
+              <button type="button" className="link" aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? tr('Ocultar', 'Hide') : tr('Mostrar', 'Show')}</button>
+              </span>
             </Field>
 
             {error && <div className="alert alert-error" role="alert"><Icon name="alert" />{error}</div>}
