@@ -135,6 +135,11 @@ function TaskCard({ task, onOpen, onChangeStatus, onDragStart }) {
         >
           {statusObj.label}
         </button>
+      </div>
+      <h3>{td(task.title)}</h3>
+      {task.description && <p className="task-desc">{td(task.description)}</p>}
+      <div className="task-card-bottom">
+        <span className="task-client"><Icon name="building" size={13} /><span>{task.clientName}</span></span>
         {!isActive(task) ? (
           <span className="task-due"><Icon name="check" size={13} />{tr('Fechada', 'Closed')}</span>
         ) : task.dueDate && (
@@ -143,11 +148,6 @@ function TaskCard({ task, onOpen, onChangeStatus, onDragStart }) {
             {dueLabel(task.dueDate)}
           </span>
         )}
-      </div>
-      <h3>{td(task.title)}</h3>
-      {task.description && <p className="task-desc">{td(task.description)}</p>}
-      <div className="task-card-bottom">
-        <span className="task-client"><Icon name="building" size={13} />{task.clientName}</span>
         <Avatar name={task.ownerName} size="xs" />
       </div>
     </article>
