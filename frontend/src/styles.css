@@ -502,3 +502,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .mobile-bar .lang-switch { margin-left: auto; margin-right: 10px; }
 @media (hover: hover) and (pointer: fine) { .lang-switch button:hover { opacity: 1; } }
 .mobile-bar .lang-switch button[aria-pressed='true'] { color: var(--primary); }
+
+/* ---------- Board columns: the colour of the status on top ---------- */
+.board-column { border-top: 3px solid var(--tone, var(--border-strong)); }
+.board-column.tone-info { --tone: var(--info); }
+.board-column.tone-success { --tone: var(--success); }
+.board-column.tone-neutral { --tone: var(--text-3); }
+.task-card { padding: 14px; border-radius: 10px; }
+.board-empty { margin: 0 4px; border: 1px dashed var(--border-strong); border-radius: 10px; }

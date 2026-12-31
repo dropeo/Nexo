@@ -307,7 +307,7 @@ export default function TasksPage() {
             return (
               <section
                 key={status}
-                className={`board-column ${dragOver === status ? 'drag-over' : ''}`}
+                className={`board-column tone-${s.tone} ${dragOver === status ? 'drag-over' : ''}`}
                 onDragOver={(e) => { e.preventDefault(); setDragOver(status) }}
                 onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget) && setDragOver(null)}
                 onDrop={(e) => onDrop(e, status)}
