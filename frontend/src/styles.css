@@ -173,7 +173,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav-link.active { background: var(--sidebar-2); color: #fff; box-shadow: inset 2px 0 0 var(--gold); }
 .nav-link.active .icon { color: var(--gold); }
 .sidebar-user {
-  margin-top: auto; display: flex; align-items: center; gap: 10px;
+  display: flex; align-items: center; gap: 10px;
   padding: 12px 8px 0; border-top: 1px solid var(--sidebar-2);
 }
 .sidebar-user .avatar { background: var(--sidebar-2); color: var(--gold); }
@@ -495,7 +495,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .lang-switch button[aria-pressed='true'] { opacity: 1; color: var(--gold); }
 .lang-switch button:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; border-radius: 3px; }
 .lang-sep { opacity: .35; padding: 0 2px; }
-.sidebar-lang { align-self: flex-start; margin: 0 8px 12px; color: var(--sidebar-text); }
+.sidebar-lang { align-self: flex-start; margin: auto 8px 12px; color: var(--sidebar-text); }
 .login-panel { position: relative; }
 .login-lang { position: absolute; top: 20px; right: 24px; color: var(--text-2); }
 .login-lang button[aria-pressed='true'] { color: var(--primary); }
