@@ -534,3 +534,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .skip { position: fixed; left: 12px; top: -60px; z-index: 300; padding: 10px 16px; border-radius: var(--radius); background: var(--primary); color: #fff; font-weight: 600; }
 .skip:focus { top: 12px; }
 .content:focus { outline: none; }
+
+/* The client gets a line of its own: with the date beside it, long names were cut */
+.task-card-bottom { flex-wrap: wrap; row-gap: 10px; }
+.task-client { flex: 1 0 100%; }
+.task-due { margin-left: 0; margin-right: auto; }
+.task-card-bottom .avatar { margin-left: auto; }
