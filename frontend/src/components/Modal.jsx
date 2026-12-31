@@ -14,7 +14,17 @@ export default function Modal({ title, onClose, children, footer, size = 'md' })
   }, [])
 
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose()
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose()
+      if (e.key !== 'Tab') return
+      // O Tab dá a volta dentro do diálogo em vez de sair para a página que está por trás
+      const items = [...dialog.current.querySelectorAll('button, input, select, textarea, a[href]')].filter((x) => !x.disabled)
+      const first = items[0], last = items.at(-1), at = document.activeElement
+      if (e.shiftKey ? at === first || at === dialog.current : at === last) {
+        e.preventDefault()
+        ;(e.shiftKey ? last : first)?.focus()
+      }
+    }
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     return () => {
