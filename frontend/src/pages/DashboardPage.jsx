@@ -122,6 +122,9 @@ export default function DashboardPage() {
 
         <section className="panel">
           <div className="panel-header"><h2>{tr('Tarefas por estado', 'Tasks by status')}</h2></div>
+          <div className="stack-bar" aria-hidden="true">
+            {stats.byStatus.filter((r) => r.value).map((r) => <span key={r.key} className={`fill-${r.tone}`} style={{ flexGrow: r.value }} />)}
+          </div>
           <BarList rows={stats.byStatus} total={tasks.length} />
         </section>
 
