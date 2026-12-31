@@ -1,5 +1,5 @@
 import { lazy, useEffect } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth'
 import { ToastProvider } from './components/Toast'
 import Layout from './components/Layout'
@@ -14,8 +14,21 @@ const ClientsPage = lazy(() => import('./pages/ClientsPage'))
 const TasksPage = lazy(() => import('./pages/TasksPage'))
 const UsersPage = lazy(() => import('./pages/UsersPage'))
 
+const TITLES = {
+  '/dashboard': ['Dashboard', 'Dashboard'],
+  '/clients': ['Clientes', 'Clients'],
+  '/tasks': ['Tarefas', 'Tasks'],
+  '/users': ['Usuários', 'Users'],
+}
+
 function AppRoutes() {
   const { user, ready, isAdmin } = useAuth()
+  const { pathname } = useLocation()
+  const lang = useLang()
+  useEffect(() => {
+    const page = TITLES[pathname]
+    document.title = page ? `${tr(...page)} · Nexo` : tr('Nexo · Clientes e tarefas', 'Nexo · Clients and tasks')
+  }, [pathname, lang])
 
   // Com o login já desenhado, adianta o download do dashboard para ele abrir logo a seguir
   useEffect(() => {
@@ -49,8 +62,7 @@ function AppRoutes() {
 }
 
 export default function App() {
-  const lang = useLang()
-  useEffect(() => { document.title = tr('Nexo · Clientes e tarefas', 'Nexo · Clients and tasks') }, [lang])
+  useLang()
   return (
     <BrowserRouter>
       <ToastProvider>
