@@ -13,7 +13,7 @@ export function ToastProvider({ children }) {
   const push = useCallback((type, message) => {
     const id = nextId++
     setToasts((list) => [...list, { id, type, message }])
-    setTimeout(() => dismiss(id), 4000)
+    setTimeout(() => dismiss(id), type === 'error' ? 8000 : 4000) // um erro precisa de tempo para ser lido
   }, [dismiss])
 
   const api = useMemo(() => ({
@@ -26,7 +26,7 @@ export function ToastProvider({ children }) {
       {children}
       <div className="toast-stack" role="status" aria-live="polite">
         {toasts.map((t) => (
-          <div key={t.id} className={`toast toast-${t.type}`}>
+          <div key={t.id} className={`toast toast-${t.type}`} role={t.type === 'error' ? 'alert' : undefined}>
             <Icon name={t.type === 'success' ? 'check' : 'alert'} />
             <span>{t.message}</span>
             <button className="icon-btn" onClick={() => dismiss(t.id)} aria-label={tr('Fechar', 'Close')}>
