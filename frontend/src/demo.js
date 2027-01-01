@@ -114,8 +114,8 @@ function route(db, me, method, url, body) {
     if (sub === 'status') { t.status = body.status; t.updatedAt = now(); return taskOut(db, t) }
     required(body, [['title', 'Título é obrigatório'], ['clientId', 'Cliente é obrigatório']])
     const data = {
-      title: body.title, description: body.description || '', status: body.status || 'PENDING', priority: body.priority || 'MEDIUM',
-      dueDate: body.dueDate || null, clientId: Number(body.clientId), ownerId: Number(body.ownerId) || me.id, updatedAt: now(),
+      title: body.title, description: body.description || '', status: body.status || t?.status || 'PENDING', priority: body.priority || t?.priority || 'MEDIUM',
+      dueDate: body.dueDate || null, clientId: Number(body.clientId), ownerId: Number(body.ownerId) || t?.ownerId || me.id, updatedAt: now(),
     }
     if (t) { Object.assign(t, data); return taskOut(db, t) }
     const created = { id: ++db.seq, ...data, createdAt: now() }

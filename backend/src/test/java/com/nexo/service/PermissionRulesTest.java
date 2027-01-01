@@ -1,9 +1,12 @@
 package com.nexo.service;
 
+import com.nexo.dto.TaskRequest;
 import com.nexo.dto.UserRequest;
 import com.nexo.exception.ApiException;
 import com.nexo.model.Client;
 import com.nexo.model.Task;
+import com.nexo.model.Task.TaskPriority;
+import com.nexo.model.Task.TaskStatus;
 import com.nexo.model.User;
 import com.nexo.repository.TaskRepository;
 import com.nexo.repository.UserRepository;
@@ -13,6 +16,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
@@ -21,7 +25,8 @@ class PermissionRulesTest {
 
     private final TaskRepository tasks = mock(TaskRepository.class);
     private final UserRepository users = mock(UserRepository.class);
-    private final TaskService taskService = new TaskService(tasks, users, mock(ClientService.class));
+    private final ClientService clients = mock(ClientService.class);
+    private final TaskService taskService = new TaskService(tasks, users, clients);
     private final UserService userService = new UserService(users, tasks, new BCryptPasswordEncoder(4));
 
     private final User admin = user(1L, "admin@example.com", "ADMIN");
@@ -56,6 +61,23 @@ class PermissionRulesTest {
         taskService.delete(10L, admin.getEmail());
 
         verify(tasks).delete(task);
+    }
+
+    @Test
+    void editingATaskWithoutOwnerStatusOrPriorityKeepsThem() {
+        Task task = stubTaskOwnedBy(rui);
+        task.setStatus(TaskStatus.COMPLETED);
+        task.setPriority(TaskPriority.HIGH);
+        when(users.findByEmail(joana.getEmail())).thenReturn(Optional.of(joana));
+        when(clients.find(5L)).thenReturn(task.getClient());
+        when(tasks.save(task)).thenReturn(task);
+
+        taskService.update(10L, new TaskRequest("Novo título", null, null, null, null, 5L, null), joana.getEmail());
+
+        assertThat(task.getTitle()).isEqualTo("Novo título");
+        assertThat(task.getOwner()).isSameAs(rui);
+        assertThat(task.getStatus()).isEqualTo(TaskStatus.COMPLETED);
+        assertThat(task.getPriority()).isEqualTo(TaskPriority.HIGH);
     }
 
     @Test

@@ -4,7 +4,6 @@ import com.nexo.dto.TaskRequest;
 import com.nexo.dto.TaskResponse;
 import com.nexo.exception.ApiException;
 import com.nexo.model.Task;
-import com.nexo.model.Task.TaskPriority;
 import com.nexo.model.Task.TaskStatus;
 import com.nexo.model.User;
 import com.nexo.repository.TaskRepository;
@@ -78,11 +77,18 @@ public class TaskService {
     private void apply(Task task, TaskRequest r, String currentUserEmail) {
         task.setTitle(r.title().trim());
         task.setDescription(ClientService.blankToNull(r.description()));
-        task.setStatus(r.status() != null ? r.status() : TaskStatus.PENDING);
-        task.setPriority(r.priority() != null ? r.priority() : TaskPriority.MEDIUM);
+        // O que não vier no pedido fica como estava; uma tarefa nova já nasce PENDING e MEDIUM
+        if (r.status() != null) {
+            task.setStatus(r.status());
+        }
+        if (r.priority() != null) {
+            task.setPriority(r.priority());
+        }
         task.setDueDate(r.dueDate());
         task.setClient(clientService.find(r.clientId()));
-        task.setOwner(resolveOwner(r.ownerId(), currentUserEmail));
+        if (r.ownerId() != null || task.getOwner() == null) {
+            task.setOwner(resolveOwner(r.ownerId(), currentUserEmail));
+        }
     }
 
     private User resolveOwner(Long ownerId, String currentUserEmail) {
