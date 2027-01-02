@@ -117,7 +117,7 @@ The interface adapts to small screens, with a collapsible side menu.
 | Login brute force                   | 5 failures in a row lock the IP + email pair for 15 min; nginx also rate-limits `/login` and `/register` per IP   |
 | Finding out which emails exist      | Same message for an unknown email and a wrong password, and BCrypt always runs, so response time is the same      |
 | Passwords                           | BCrypt (cost 12), 8 to 72 characters                                                                             |
-| Stolen token or compromised account | The user is reloaded from the database on every request: deactivating an account or changing a role takes effect immediately, without waiting for the token to expire |
+| Stolen token or compromised account | The user is reloaded from the database on every request: deactivating an account, changing a role or resetting a password takes effect immediately, without waiting for the token to expire |
 | Forged tokens                       | HMAC-SHA256 with issuer check; secret of at least 32 bytes, or a random key generated at startup                 |
 | Privilege escalation                | Public sign-up always creates a Member; user routes are admin-only; rules are checked on the server, not just hidden in the UI |
 | XSS                                 | React escapes content; Content Security Policy without `unsafe-inline`                                           |
@@ -196,7 +196,7 @@ cd backend && mvn test
 cd frontend && npm run lint
 ```
 
-The backend tests (25) cover the parts where a bug hurts most: issuing and validating tokens, login lockout, authentication and permission rules. GitHub Actions runs the tests, the lint, the frontend build and the Docker image builds on every push.
+The backend tests (33) cover the parts where a bug hurts most: issuing and validating tokens, login lockout, authentication and permission rules. GitHub Actions runs the tests, the lint, the frontend build and the Docker image builds on every push.
 
 ### Configuration
 
@@ -327,7 +327,7 @@ A interface adapta-se a ecrãs pequenos, com menu lateral recolhível.
 | Força bruta no login                | 5 falhas seguidas bloqueiam o par IP + email durante 15 min; o nginx limita também os pedidos a `/login` e `/register` por IP |
 | Descobrir que emails existem        | Mesma mensagem para email inexistente e senha errada, e o BCrypt corre sempre, para o tempo de resposta ser igual |
 | Senhas                              | BCrypt (custo 12), entre 8 e 72 caracteres                                                                       |
-| Token roubado ou conta comprometida | O utilizador é recarregado da base de dados em cada pedido: desativar uma conta ou mudar o perfil tem efeito imediato, sem esperar que o token expire |
+| Token roubado ou conta comprometida | O utilizador é recarregado da base de dados em cada pedido: desativar uma conta, mudar o perfil ou redefinir a senha tem efeito imediato, sem esperar que o token expire |
 | Tokens forjados                     | HMAC-SHA256 com verificação de emissor; segredo com pelo menos 32 bytes ou chave aleatória gerada no arranque     |
 | Escalada de privilégios             | Registo público cria sempre perfil Colaborador; rotas de utilizadores só para administradores; regras verificadas no servidor, não só escondidas na interface |
 | XSS                                 | React escapa o conteúdo; Content Security Policy sem `unsafe-inline`                                             |

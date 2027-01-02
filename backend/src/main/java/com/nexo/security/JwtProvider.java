@@ -1,5 +1,6 @@
 package com.nexo.security;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.JwtException;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Component;
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.time.Instant;
 import java.util.Date;
 import java.util.Optional;
 
@@ -59,14 +61,18 @@ public class JwtProvider {
                 .compact();
     }
 
-    /** Devolve o id do utilizador se a assinatura, o emissor e a validade estiverem corretos. */
+    /** Dados de um token válido. */
+    public record Session(Long userId, Instant issuedAt) {}
+
     public Optional<Long> parseUserId(String token) {
+        return parse(token).map(Session::userId);
+    }
+
+    /** Devolve a sessão se a assinatura, o emissor e a validade estiverem corretos. */
+    public Optional<Session> parse(String token) {
         try {
-            String subject = parser
-                    .parseSignedClaims(token)
-                    .getPayload()
-                    .getSubject();
-            return Optional.of(Long.parseLong(subject));
+            Claims claims = parser.parseSignedClaims(token).getPayload();
+            return Optional.of(new Session(Long.parseLong(claims.getSubject()), claims.getIssuedAt().toInstant()));
         } catch (JwtException | IllegalArgumentException e) {
             return Optional.empty();
         }

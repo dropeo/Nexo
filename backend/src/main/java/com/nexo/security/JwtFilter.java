@@ -1,5 +1,6 @@
 package com.nexo.security;
 
+import com.nexo.model.User;
 import com.nexo.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -11,11 +12,12 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
  * O utilizador é recarregado da base de dados em cada pedido, para que uma conta
- * desativada, eliminada ou com perfil alterado perca o acesso de imediato,
+ * desativada, eliminada, com perfil alterado ou com senha nova perca o acesso de imediato,
  * sem esperar que o token expire.
  */
 public class JwtFilter extends OncePerRequestFilter {
@@ -36,9 +38,10 @@ public class JwtFilter extends OncePerRequestFilter {
         String header = request.getHeader("Authorization");
 
         if (header != null && header.startsWith(BEARER)) {
-            jwtProvider.parseUserId(header.substring(BEARER.length()))
-                    .flatMap(userRepository::findById)
-                    .filter(user -> Boolean.TRUE.equals(user.getActive()))
+            jwtProvider.parse(header.substring(BEARER.length()))
+                    .flatMap(session -> userRepository.findById(session.userId())
+                            .filter(user -> Boolean.TRUE.equals(user.getActive()))
+                            .filter(user -> isCurrent(session, user)))
                     .ifPresent(user -> SecurityContextHolder.getContext().setAuthentication(
                             new UsernamePasswordAuthenticationToken(
                                     user.getEmail(), null,
@@ -46,5 +49,11 @@ public class JwtFilter extends OncePerRequestFilter {
         }
 
         chain.doFilter(request, response);
+    }
+
+    /** Mudar a senha termina as sessões antigas. A data do token só tem segundos, por isso a da senha é truncada. */
+    private static boolean isCurrent(JwtProvider.Session session, User user) {
+        return user.getPasswordChangedAt() == null
+                || !session.issuedAt().isBefore(user.getPasswordChangedAt().truncatedTo(ChronoUnit.SECONDS));
     }
 }

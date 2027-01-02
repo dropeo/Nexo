@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Entity
@@ -23,6 +24,10 @@ public class User {
 
     @Column(nullable = false)
     private String password;
+
+    /** Os tokens emitidos antes desta data deixam de ser aceites. Vazio = a senha nunca foi mudada. */
+    @Column(name = "password_changed_at")
+    private Instant passwordChangedAt;
 
     @Column(nullable = false)
     private String fullName;
