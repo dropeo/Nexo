@@ -14,12 +14,18 @@ public record ClientRequest(
     String taxId,
 
     @Email(message = "Email inválido")
+    @Size(max = 254, message = "Email demasiado longo")
     String email,
 
     @Size(max = 30, message = "Telefone demasiado longo")
     String phone,
 
+    @Size(max = 255, message = "Morada demasiado longa")
     String address,
+
+    @Size(max = 100, message = "Cidade demasiado longa")
     String city,
+
+    @Size(max = 100, message = "País demasiado longo")
     String country
 ) {}
